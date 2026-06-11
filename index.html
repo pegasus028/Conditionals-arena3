@@ -35,6 +35,10 @@
 
   label{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:8px;color:var(--gold-deep)}
   .hint{font-size:12px;line-height:1.55;color:#4a3f30;margin-bottom:16px}
+  .joinmsg{display:none;font-size:13px;line-height:1.5;border-radius:10px;padding:11px 14px;margin:4px 0 2px;font-weight:700}
+  .joinmsg.show{display:block}
+  .joinmsg.err{background:var(--red-soft);border:2px solid var(--red);color:#7a2516}
+  .joinmsg.info{background:rgba(200,150,30,.16);border:2px solid var(--gold);color:#6a4f12}
 
   .teamgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:6px}
   .tnum{font-family:'Fraunces',serif;font-weight:900;font-size:22px;padding:14px 0;border:2px solid var(--ink);
@@ -142,6 +146,7 @@
        the <strong>second</strong> is <strong>Player&nbsp;2</strong> and completes the <em>second half</em>.
        Your half appears in your pane with a blank to fill — choose the correct <strong>verb tense</strong> for that part of the conditional sentence.</p>
     <div class="teamgrid" id="teamGrid"></div>
+    <div class="joinmsg" id="joinMsg"></div>
     <button class="btn" id="joinBtn" disabled>Enter the Arena</button>
   </section>
 
@@ -629,7 +634,7 @@ const BANK = [
 /* ========= STATE ========= */
 let teamNo = "";
 let clientId = "";
-let role = "";          // "P1" | "P2" | "SOLO"
+let role = "";          // "P1" | "P2"
 let myBlank = "";       // "b1" | "b2" | "both"
 let round = [];         // array of question ids for this game (shuffled)
 let qById = {};         // id -> question object (+ shuffled option arrays)
@@ -664,17 +669,16 @@ let roundSeed = 0;            // shared per-team seed for this round
 let serverSeed = 0;          // seed provided by backend (if any)
 /* Decide the seed both teammates will use. Priority:
    1) a seed the backend handed us (whole team + teacher agree),
-   2) a deterministic seed derived from team + current round token,
-   3) (solo) a fresh random seed — no partner to match.
-   The team-derived fallback guarantees identical sentences for both
+   2) a deterministic seed derived from team + current round token.
+   The team-derived value guarantees identical sentences for both
    players on the same team even if the backend never sends a seed. */
 function resolveSeed(){
   if(serverSeed>0){ roundSeed = serverSeed>>>0; return; }
-  if(!offline && teamNo){
+  if(teamNo){
     roundSeed = hashSeed('team:'+teamNo+'|round:'+roundToken());
     return;
   }
-  roundSeed = (Math.random()*0xFFFFFFFF)>>>0 || 1;  // solo: any seed is fine
+  roundSeed = (Math.random()*0xFFFFFFFF)>>>0 || 1;  // last-resort fallback
 }
 /* A token that changes when the teacher starts a new round, so a fresh
    Start Round reshuffles for everyone. Derived from the shared timer
@@ -829,9 +833,9 @@ function renderQuestion(){
   // Sentence: capitalize first visible character. pre may be "" (blank starts sentence).
   const startsWithBlank = (q.pre.trim()==='');
   let pre = q.pre;
-  // We build sentence with the two blanks in order.
-  const b1mine = offline || myBlank==='b1';
-  const b2mine = offline || myBlank==='b2';
+  // We build sentence with the two blanks in order. Each player owns one blank.
+  const b1mine = myBlank==='b1';
+  const b2mine = myBlank==='b2';
   let html = esc(pre) + blankSpan('b1', b1mine, null) + esc(q.mid) + blankSpan('b2', b2mine, null) + esc(q.post);
   if(startsWithBlank){ html = '<span class="capfirst"></span>' + html; } // blank itself shows capitalized correct option text already
   $('sentence').innerHTML = html;
@@ -859,12 +863,6 @@ function applyRoleVisibility(){
   const c1=$('b1Clause'), c2=$('b2Clause');
   c1.classList.remove('mine','theirs'); c2.classList.remove('mine','theirs');
 
-  if(offline){
-    c1.classList.add('mine'); c2.classList.add('mine');
-    $('b1Who').innerHTML = 'Blank 1'+tagHtml('b1'); $('b2Who').innerHTML='Blank 2'+tagHtml('b2');
-    enableOpts($('b1Opts'),true); enableOpts($('b2Opts'),true);
-    return;
-  }
   if(myBlank==='b1'){
     c1.classList.add('mine');  c2.classList.add('theirs');
     $('b1Who').innerHTML = 'Blank 1 · YOU (Player 1)'+tagHtml('b1');
@@ -894,7 +892,7 @@ function buildOpts(containerId, opts, which){
     const b=document.createElement('button'); b.className='opt'; b.textContent=o;
     b.onclick=()=>{
       if(mySubmitted) return;
-      const mine = offline || which===myBlank;
+      const mine = which===myBlank;
       if(!mine) return;
       [...c.children].forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
       mySel[which]=o;
@@ -924,22 +922,7 @@ function submit(){
   if(mySubmitted) return;
   const q = qById[round[idx]];
 
-  if(offline){
-    if(mySel.b1===null || mySel.b2===null){ toast("Fill BOTH blanks first!"); return; }
-    mySubmitted=true;
-    const ok1 = mySel.b1===q.b1correct, ok2 = mySel.b2===q.b2correct;
-    if(ok1) score+=POINTS_PER_BLANK; if(ok2) score+=POINTS_PER_BLANK;
-    markBlank('b1', ok1, mySel.b1, q.b1correct);
-    markBlank('b2', ok2, mySel.b2, q.b2correct);
-    $('scorePill').textContent = score+' pts';
-    showJointFeedback(ok1, ok2);
-    $('submitBtn').classList.add('hide');
-    reportScore();
-    queueAdvance();
-    return;
-  }
-
-  // ONLINE co-op: I answer only my blank.
+  // Two-player co-op: I answer only my own blank; my partner answers theirs.
   const mine = mySel[myBlank];
   if(mine===null){ toast("Pick your answer first!"); return; }
   mySubmitted=true;
@@ -970,16 +953,6 @@ function markBlank(which, ok, picked, correctForm){
   st.textContent = ok ? '✓ Correct (+'+POINTS_PER_BLANK+')' : '✗ Answer → '+correctForm;
 }
 
-function showJointFeedback(ok1, ok2){
-  const fb=$('feedback');
-  const finishing = idx >= round.length-1;
-  const both = ok1&&ok2;
-  fb.className='feedback show '+(both?'good':'bad');
-  fb.innerHTML = (both? '<strong>✓ Perfect!</strong> +'+(POINTS_PER_BLANK*2)+' points. '
-                      : '<strong>Check the highlighted answers.</strong> ')
-               + (finishing?'Finishing…':'Next question…');
-}
-
 /* ========= CO-OP SYNC (online) =========
    We use the backend only for the live leaderboard + timer + target.
    Partner answer-state is shared through a lightweight team channel keyed
@@ -988,8 +961,8 @@ function showJointFeedback(ok1, ok2){
    their own blank, scores post to the board, and advance is local. */
 let coopState = null;
 async function recordCoop(ok, picked){
-  if(offline){ return; }
-  // try to post my answer to the shared team channel
+  // Post my answer to the shared team channel. Retry on transient failure —
+  // we never revert to solo, since this is a two-player team game.
   let posted=false;
   try{
     const r = await api('POST', {action:'coop', op:'answer', teamNo, clientId, role,
@@ -997,16 +970,19 @@ async function recordCoop(ok, picked){
     if(r && r.ok){ posted=true; coopState=r.team||null; }
   }catch(e){}
   if(!posted){
-    // backend has no coop support — reveal partner placeholder + advance solo
-    revealNextSolo();
+    // Couldn't reach the server; keep trying so the partner stays in sync.
+    $('waitPartner').classList.add('show');
+    $('waitPartner').firstChild.textContent='Reconnecting to Team '+teamNo;
+    setTimeout(()=>recordCoop(ok, picked), 1500);
     return;
   }
+  $('waitPartner').firstChild.textContent='Waiting for your partner';
   // begin polling for partner completion on this question
   pollCoop();
 }
 
 async function pollCoop(){
-  if(offline || mySubmitted===false) return;
+  if(mySubmitted===false) return;
   try{
     const r = await api('POST', {action:'coop', op:'state', teamNo, clientId, idx});
     if(r && r.ok && r.team){
@@ -1047,29 +1023,7 @@ function revealNextCoop(){
   autoAdvanceTimer=setTimeout(advance, 1100);
 }
 
-function revealNextSolo(){
-  // No coop backend: also reveal the partner blank's correct answer so the
-  // sentence is complete, then advance.
-  const q=qById[round[idx]];
-  const partnerBlank = myBlank==='b1'?'b2':'b1';
-  const correctForm = partnerBlank==='b1'?q.b1correct:q.b2correct;
-  const c = partnerBlank==='b1'?$('b1Opts'):$('b2Opts');
-  [...c.children].forEach(b=>{ if(b.textContent===correctForm) b.classList.add('right'); });
-  const blank=$(partnerBlank); if(blank){ blank.textContent=displayValue(partnerBlank,correctForm); blank.className='blank right'; }
-  const lb=$(lblankFor(partnerBlank)); if(lb){ lb.textContent=displayValue(partnerBlank,correctForm); lb.className='lblank right'; }
-  const fb=$('feedback');
-  const finishing = idx >= round.length-1;
-  fb.className='feedback show good';
-  fb.innerHTML = '<strong>Answer submitted.</strong> '+(finishing?'Finishing…':'Next question…');
-  clearTimeout(autoAdvanceTimer);
-  autoAdvanceTimer=setTimeout(advance, 1100);
-}
-
 /* ========= ADVANCE ========= */
-function queueAdvance(){
-  clearTimeout(autoAdvanceTimer);
-  autoAdvanceTimer=setTimeout(advance, 1100);
-}
 function advance(){
   idx++;
   if(idx >= round.length){ finish(); return; }
@@ -1103,38 +1057,46 @@ buildTeamGrid();
 
 $('joinBtn').onclick = async ()=>{
   if(!selectedTeam){ toast("Pick a team number."); return; }
+  showJoinMsg('', null);
   $('joinBtn').textContent='Loading…'; $('joinBtn').disabled=true;
 
-  // get current target + timer + presence
+  // Pull live target/timer/seed. This also tells us if the backend is reachable.
   await fetchLive();
-
-  // try to claim a role on the team via coop channel
-  let claimed=false;
-  if(!offline){
-    try{
-      const r = await api('POST', {action:'coop', op:'join', teamNo:selectedTeam, clientId});
-      if(r && r.full){
-        toast("Team "+selectedTeam+" already has two players. Pick another.");
-        [...$('teamGrid').children].forEach(b=>{ if(b.dataset.n===selectedTeam){ b.classList.add('full'); b.classList.remove('sel'); } });
-        selectedTeam=null; $('joinBtn').textContent='Enter the Arena'; $('joinBtn').disabled=true; return;
-      }
-      if(r && r.ok){ role=r.role; myBlank = (role==='P1')?'b1':'b2'; claimed=true;
-        if(typeof r.seed === 'number' && r.seed>0) serverSeed = r.seed>>>0;
-      }
-    }catch(e){}
+  if(offline){
+    // No backend => two players on separate devices cannot be coordinated.
+    showJoinMsg("Can't reach the game server, so two-player mode isn't available right now. Check the connection and try again.", 'err');
+    $('joinBtn').textContent='Enter the Arena'; $('joinBtn').disabled=false;
+    return;
   }
+
+  // Claim a seat (Player 1 or Player 2) on the chosen team. Two players max.
+  let r=null;
+  try{
+    r = await api('POST', {action:'coop', op:'join', teamNo:selectedTeam, clientId});
+  }catch(e){ r=null; }
+
+  if(!r || (!r.ok && !r.full)){
+    // Backend reachable but coop unsupported/failed — can't run two-player safely.
+    showJoinMsg("The game server isn't set up for two-player teams yet. Ask your teacher to update the backend, then try again.", 'err');
+    $('joinBtn').textContent='Enter the Arena'; $('joinBtn').disabled=false;
+    return;
+  }
+
+  if(r.full){
+    showJoinMsg("Team "+selectedTeam+" already has two players. Please choose a different team.", 'err');
+    [...$('teamGrid').children].forEach(b=>{ if(b.dataset.n===selectedTeam){ b.classList.add('full'); b.classList.remove('sel'); } });
+    selectedTeam=null; $('joinBtn').textContent='Enter the Arena'; $('joinBtn').disabled=true;
+    return;
+  }
+
+  // Successful seat claim — we are P1 or P2.
+  role = r.role; myBlank = (role==='P1') ? 'b1' : 'b2';
+  if(typeof r.seed === 'number' && r.seed>0) serverSeed = r.seed>>>0;
 
   teamNo = selectedTeam;
-  if(!claimed){
-    // Solo / offline mode: one device fills both blanks.
-    offline = true; role='SOLO'; myBlank='both';
-    $('rolePill').textContent='Solo';
-    $('connNote').textContent = "Solo mode · one device, both blanks";
-  }else{
-    $('rolePill').textContent = role==='P1' ? 'Player 1 · Blank 1' : 'Player 2 · Blank 2';
-    $('connNote').textContent = "Live · synced to leaderboard";
-    $('waitPartner').firstChild.textContent='Waiting for your partner to join Team '+teamNo;
-  }
+  $('rolePill').textContent = role==='P1' ? 'Player 1 · first half' : 'Player 2 · second half';
+  $('connNote').textContent = "Two-player team · synced to leaderboard";
+  $('waitPartner').firstChild.textContent='Waiting for your partner to join Team '+teamNo;
 
   // Resolve the shared per-team seed so BOTH teammates get the same sentences.
   resolveSeed();
@@ -1144,6 +1106,13 @@ $('joinBtn').onclick = async ()=>{
   renderQuestion();
   startPolling();
 };
+
+function showJoinMsg(text, kind){
+  const el=$('joinMsg');
+  if(!text){ el.className='joinmsg'; el.textContent=''; return; }
+  el.className='joinmsg show '+(kind||'info');
+  el.textContent=text;
+}
 
 $('submitBtn').onclick = submit;
 
