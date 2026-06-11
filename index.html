@@ -657,23 +657,71 @@ function getClientId(){
 }
 
 /* ========= UTIL ========= */
+/* Seeded PRNG so both players on a team generate the IDENTICAL question
+   order and option layout. Without a shared seed, each device's Math.random()
+   diverges and partners see different sentences. */
+let roundSeed = 0;            // shared per-team seed for this round
+let serverSeed = 0;          // seed provided by backend (if any)
+/* Decide the seed both teammates will use. Priority:
+   1) a seed the backend handed us (whole team + teacher agree),
+   2) a deterministic seed derived from team + current round token,
+   3) (solo) a fresh random seed — no partner to match.
+   The team-derived fallback guarantees identical sentences for both
+   players on the same team even if the backend never sends a seed. */
+function resolveSeed(){
+  if(serverSeed>0){ roundSeed = serverSeed>>>0; return; }
+  if(!offline && teamNo){
+    roundSeed = hashSeed('team:'+teamNo+'|round:'+roundToken());
+    return;
+  }
+  roundSeed = (Math.random()*0xFFFFFFFF)>>>0 || 1;  // solo: any seed is fine
+}
+/* A token that changes when the teacher starts a new round, so a fresh
+   Start Round reshuffles for everyone. Derived from the shared timer
+   expiration when available; otherwise stable for the team. */
+let roundTokenVal = '0';
+function roundToken(){ return roundTokenVal; }
+function mulberry32(a){
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/* Deterministic seed from a string (team + round token). */
+function hashSeed(str){
+  let h = 2166136261 >>> 0;
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+/* Non-seeded shuffle (kept for any incidental use). */
 function shuffle(a){
   for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+/* Seeded shuffle: same rng state => same result on both devices. */
+function shuffleSeeded(a, rng){
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   return a;
 }
 function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
 function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
-/* Build a fresh shuffled round of `targetQuestions` questions, with options shuffled too. */
+/* Build a round that is IDENTICAL for both teammates by driving every random
+   choice from the shared roundSeed. Same seed + same target => same sentences,
+   same order, same option layout for Player 1 and Player 2. */
 function buildRound(){
-  const ids = shuffle(BANK.map(q=>q.id));
+  const rng = mulberry32(roundSeed || 1);
+  const ids = shuffleSeeded(BANK.map(q=>q.id), rng);
   const n = (targetQuestions>0 && targetQuestions<=ids.length) ? targetQuestions : ids.length;
   round = ids.slice(0, n);
-  // pre-shuffle option order per question for this round
+  // pre-shuffle option order per question, deterministically, in round order
   round.forEach(id=>{
     const q = qById[id];
-    q._b1 = shuffle(q.b1opts.slice());
-    q._b2 = shuffle(q.b2opts.slice());
+    q._b1 = shuffleSeeded(q.b1opts.slice(), rng);
+    q._b2 = shuffleSeeded(q.b2opts.slice(), rng);
   });
   idx = 0;
 }
@@ -694,8 +742,14 @@ async function fetchLive(){
   try{
     const r = await api('GET', null, 'action=leaderboard');
     if(r && r.ok){
-      if(r.timer) renderTimer(r.timer);
+      if(r.timer){
+        renderTimer(r.timer);
+        // Use the shared timer expiration as a round token so a teacher's
+        // "Start Round" reshuffles identically for every device.
+        if(r.timer.expirationMs){ roundTokenVal = String(r.timer.expirationMs); }
+      }
       if(typeof r.target === 'number' && r.target>0){ targetQuestions = r.target; }
+      if(typeof r.seed === 'number' && r.seed>0){ serverSeed = r.seed>>>0; }
       offline = false;
       return r;
     }
@@ -1056,7 +1110,9 @@ $('joinBtn').onclick = async ()=>{
         [...$('teamGrid').children].forEach(b=>{ if(b.dataset.n===selectedTeam){ b.classList.add('full'); b.classList.remove('sel'); } });
         selectedTeam=null; $('joinBtn').textContent='Enter the Arena'; $('joinBtn').disabled=true; return;
       }
-      if(r && r.ok){ role=r.role; myBlank = (role==='P1')?'b1':'b2'; claimed=true; }
+      if(r && r.ok){ role=r.role; myBlank = (role==='P1')?'b1':'b2'; claimed=true;
+        if(typeof r.seed === 'number' && r.seed>0) serverSeed = r.seed>>>0;
+      }
     }catch(e){}
   }
 
@@ -1072,6 +1128,8 @@ $('joinBtn').onclick = async ()=>{
     $('waitPartner').firstChild.textContent='Waiting for your partner to join Team '+teamNo;
   }
 
+  // Resolve the shared per-team seed so BOTH teammates get the same sentences.
+  resolveSeed();
   buildRound();
   $('teamPill').textContent='Team '+teamNo;
   $('join').classList.add('hide'); $('game').classList.remove('hide');
@@ -1084,7 +1142,8 @@ $('submitBtn').onclick = submit;
 $('againBtn').onclick = ()=>{
   clearTimeout(autoAdvanceTimer);
   score=0; $('finalScore').textContent='0';
-  buildRound();                  // fresh shuffled order + reshuffled options
+  resolveSeed();                 // keep both teammates on the same sentences
+  buildRound();
   $('done').classList.add('hide'); $('game').classList.remove('hide');
   renderQuestion();
   if(!pollTimer) startPolling();
