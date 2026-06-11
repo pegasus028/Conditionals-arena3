@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Conditional Sentences Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1410; --paper:#f4ead7; --paper-2:#ede0c8;
+    --gold:#c8961e; --gold-deep:#a8780f;
+    --green:#2f7d52; --red:#b8442f; --red-soft:#e8c4b9;
+    --blue:#2f6d9e; --shadow:rgba(26,20,16,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:'Space Mono',monospace;background:var(--paper);color:#000;
+    background-image:radial-gradient(circle at 12% 18%,rgba(200,150,30,.10),transparent 40%),
+                     radial-gradient(circle at 88% 82%,rgba(47,125,82,.08),transparent 42%);
+    min-height:100%;display:flex;flex-direction:column;
+  }
+  .wrap{width:100%;max-width:520px;margin:0 auto;padding:18px 18px 40px;flex:1;display:flex;flex-direction:column}
+  header{text-align:center;margin:8px 0 20px}
+  .kicker{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-deep);font-weight:700}
+  h1{font-family:'Fraunces',serif;font-weight:900;font-size:34px;line-height:.95;margin-top:4px}
+  h1 em{font-style:italic;color:var(--gold-deep)}
+  .bar{height:5px;width:64px;background:var(--gold);margin:12px auto 0;border-radius:3px}
+
+  .card{background:var(--paper-2);border:2px solid var(--ink);border-radius:14px;
+        box-shadow:6px 6px 0 var(--shadow);padding:22px}
+  .card + .card{margin-top:16px}
+
+  label{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:8px;color:var(--gold-deep)}
+  .hint{font-size:12px;line-height:1.55;color:#4a3f30;margin-bottom:16px}
+
+  .teamgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:6px}
+  .tnum{font-family:'Fraunces',serif;font-weight:900;font-size:22px;padding:14px 0;border:2px solid var(--ink);
+        border-radius:11px;background:var(--paper);color:var(--ink);cursor:pointer;text-align:center;
+        box-shadow:3px 3px 0 var(--shadow);transition:transform .08s,box-shadow .08s,background .12s}
+  .tnum:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--shadow)}
+  .tnum.sel{background:var(--gold);box-shadow:3px 3px 0 var(--ink)}
+  .tnum.full{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+
+  .btn{display:block;width:100%;font-family:'Fraunces',serif;font-weight:900;font-size:18px;
+       padding:15px;border:2px solid var(--ink);border-radius:11px;background:var(--gold);color:var(--ink);
+       cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s;margin-top:18px}
+  .btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.ghost{background:var(--paper)}
+
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13px;gap:8px;flex-wrap:wrap}
+  .pill{background:var(--ink);color:var(--paper);padding:5px 12px;border-radius:20px;font-weight:700;font-size:12px;letter-spacing:.08em}
+  .scorepill{background:var(--green);color:#fff}
+  .rolepill{background:var(--ink);color:#fff}
+  .qcount{font-family:'Fraunces',serif;font-weight:900;font-size:13px;color:var(--gold-deep)}
+
+  .waitbar{display:none;background:var(--ink);color:var(--paper);border-radius:10px;padding:10px 14px;
+           font-size:12px;letter-spacing:.06em;margin-bottom:14px;text-align:center}
+  .waitbar.show{display:block}
+  .waitbar .dot{display:inline-block;animation:blink 1.2s infinite}
+  .waitbar .dot:nth-child(2){animation-delay:.2s}.waitbar .dot:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+
+  .type-tag{font-family:'Fraunces',serif;font-weight:900;font-size:19px;margin-bottom:4px;color:var(--gold-deep)}
+  .fmt-tag{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--blue);margin-bottom:16px}
+
+  .sentence{font-family:'Fraunces',serif;font-weight:400;font-size:19px;line-height:1.85;color:#000;margin-bottom:6px;
+            background:rgba(26,20,16,.04);border-radius:11px;padding:16px}
+  .blank{display:inline-block;min-width:90px;border-bottom:3px solid var(--gold);text-align:center;font-weight:700;color:var(--ink);padding:0 6px;line-height:1.3}
+  .blank.filled{border-bottom-color:var(--green)}
+  .blank.b-mine{background:rgba(200,150,30,.22);border-radius:5px 5px 0 0}
+  .blank.right{border-bottom-color:var(--green);color:var(--green)}
+  .blank.wrong{border-bottom-color:var(--red);color:var(--red)}
+
+  .clause{margin-top:16px;border-radius:11px;padding:14px;border:2px dashed transparent;transition:border .15s,background .15s}
+  .clause.mine{border-color:var(--ink);background:rgba(26,20,16,.05)}
+  .clause.theirs{opacity:.72}
+  .clause .who{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;margin-bottom:9px}
+  .clause.mine .who{color:var(--ink)} .clause.theirs .who{color:var(--gold-deep)}
+  .tasktag{display:inline-block;font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+           padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+  .tasktag.identifier{background:var(--blue);color:#fff}
+  .tasktag.verb{background:var(--gold-deep);color:#fff}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .opt{font-family:'Space Mono',monospace;font-size:13.5px;padding:11px 8px;border:2px solid var(--ink);border-radius:9px;
+       background:var(--paper);color:var(--ink);-webkit-text-fill-color:var(--ink);-webkit-appearance:none;appearance:none;
+       cursor:pointer;text-align:center;transition:all .12s;line-height:1.25}
+  .opt.sel{background:var(--ink);color:var(--paper);-webkit-text-fill-color:var(--paper)}
+  .opt.right{background:var(--green);color:#fff;-webkit-text-fill-color:#fff;border-color:var(--green)}
+  .opt.wrong{background:var(--red);color:#fff;-webkit-text-fill-color:#fff;border-color:var(--red)}
+  .opts.locked .opt{cursor:default}
+  .opt:disabled{opacity:.5}
+  .partner-status{margin-top:10px;font-size:12px;letter-spacing:.05em;font-weight:700}
+  .partner-status.pending{color:var(--gold-deep)} .partner-status.ok{color:var(--green)} .partner-status.bad{color:var(--red)}
+
+  .feedback{margin-top:14px;padding:14px;border-radius:10px;font-size:14px;line-height:1.6;display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:#d6ead7;border:2px solid var(--green)}
+  .feedback.bad{background:var(--red-soft);border:2px solid var(--red)}
+  .feedback strong{font-weight:700}
+  .corr{font-weight:700;color:var(--gold-deep)}
+
+  .timer{font-family:'Fraunces',serif;font-weight:900;font-size:15px}
+  .timer.warn{color:var(--gold-deep)}
+  .timer.danger{color:var(--red)}
+
+  .hide{display:none!important}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120%);
+         background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:30px;font-size:13px;
+         transition:transform .3s;z-index:50;max-width:90%;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .done{text-align:center;padding:30px 10px}
+  .done h2{font-family:'Fraunces',serif;font-size:30px;margin-bottom:8px}
+  .done .big{font-family:'Fraunces',serif;font-size:64px;color:var(--gold-deep);font-weight:900;margin:10px 0}
+  footer{text-align:center;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep);margin-top:20px;opacity:.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Satriwithaya · English Program</div>
+    <h1>Conditional<br><em>Sentences</em> Arena</h1>
+    <div class="bar"></div>
+  </header>
+
+  <!-- JOIN -->
+  <section id="join" class="card">
+    <label>Choose Your Team Number</label>
+    <p class="hint">Two players per team. Tap the <strong>same number</strong> as your partner.
+       The <strong>first</strong> to join is <strong>Player&nbsp;1</strong> (fills <em>Blank&nbsp;1</em>);
+       the <strong>second</strong> is <strong>Player&nbsp;2</strong> (fills <em>Blank&nbsp;2</em>).
+       Each blank is either a <strong>conditional identifier</strong> (When, Unless, Without…) or a <strong>verb form</strong>.</p>
+    <div class="teamgrid" id="teamGrid"></div>
+    <button class="btn" id="joinBtn" disabled>Enter the Arena</button>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="card hide">
+    <div class="meta">
+      <span class="pill" id="teamPill">—</span>
+      <span class="pill rolepill" id="rolePill">—</span>
+      <span class="pill scorepill" id="scorePill">0 pts</span>
+      <span class="timer" id="timer">--:--</span>
+    </div>
+    <div class="qcount" id="qcount">Question 1 of 20</div>
+
+    <div class="waitbar" id="waitPartner">Waiting for your partner to join Team —<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></div>
+
+    <div class="type-tag" id="typeTag">—</div>
+    <div class="fmt-tag" id="fmtTag">—</div>
+
+    <div class="sentence" id="sentence"></div>
+
+    <div class="clause" id="b1Clause">
+      <div class="who" id="b1Who">Blank 1<span class="tasktag" id="b1Tag"></span></div>
+      <div class="opts" id="b1Opts"></div>
+      <div class="partner-status hide" id="b1Status"></div>
+    </div>
+    <div class="clause" id="b2Clause">
+      <div class="who" id="b2Who">Blank 2<span class="tasktag" id="b2Tag"></span></div>
+      <div class="opts" id="b2Opts"></div>
+      <div class="partner-status hide" id="b2Status"></div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+    <button class="btn" id="submitBtn">Submit My Answer</button>
+  </section>
+
+  <!-- DONE -->
+  <section id="done" class="card hide">
+    <div class="done">
+      <h2>Round Complete!</h2>
+      <div class="big" id="finalScore">0</div>
+      <p>points earned together. Watch the leaderboard!</p>
+      <button class="btn ghost" id="againBtn">Play Again</button>
+    </div>
+  </section>
+
+  <footer id="connNote">Connecting…</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========= CONFIG ========= */
+/* Deployed Google Apps Script Web App URL (leaderboard sync + timer + target). */
+const API_URL = "https://script.google.com/macros/s/AKfycbx-VIzNmkQTRtJmH16fro7q_ab8CLu-N26VX2G771YGCT9a7p1xOfGFvsytKf8nnlw2/exec";
+
+const NUM_TEAMS = 15;             // team numbers 1..15
+const DEFAULT_TARGET = 20;        // fallback target if backend gives none
+const POINTS_PER_BLANK = 5;       // each correct blank scores this
+
+const BANK = [
+  {
+    id:"q1", type:"Type 0 (General Truth)", format:"standard",
+    pre:"", mid:" a hacker discovers a vulnerability, they immediately ", post:" it.",
+    b1is:"identifier", b1correct:"When", b1opts:["When", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"exploit", b2opts:["exploit", "exploited", "will exploit", "would exploit"]
+  },
+  {
+    id:"q2", type:"Type 0 (General Truth)", format:"standard",
+    pre:"", mid:" the infrastructure is robust, the system automatically ", post:" unauthorized access.",
+    b1is:"identifier", b1correct:"Assuming that", b1opts:["Assuming that", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"blocks", b2opts:["blocks", "blocked", "will block", "would block"]
+  },
+  {
+    id:"q3", type:"Type 0 (General Truth)", format:"standard",
+    pre:"", mid:" they streamline the code, the server constantly ", post:" under heavy loads.",
+    b1is:"identifier", b1correct:"Unless", b1opts:["Unless", "Providing that", "Without", "Had"],
+    b2is:"verb", b2correct:"lags", b2opts:["lags", "lagged", "will lag", "would lag"]
+  },
+  {
+    id:"q4", type:"Type 0 (General Truth)", format:"standard",
+    pre:"", mid:" proper authorization, the firewall always ", post:" the connection.",
+    b1is:"identifier", b1correct:"Without", b1opts:["Without", "Unless", "Assuming that", "When"],
+    b2is:"verb", b2correct:"blocks", b2opts:["blocks", "blocked", "will block", "would block"]
+  },
+  {
+    id:"q5", type:"Type 0 (General Truth)", format:"standard",
+    pre:"", mid:" a user maintains anonymity, the dark web ", post:" free data exchange.",
+    b1is:"identifier", b1correct:"On condition that", b1opts:["On condition that", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"allows", b2opts:["allows", "allowed", "will allow", "would allow"]
+  },
+  {
+    id:"q6", type:"Type 0 (General Truth)", format:"inverted",
+    pre:"Hackers always ", mid:" the flaw ", post:" an opaque system is exposed.",
+    b1is:"verb", b1correct:"exploit", b1opts:["exploit", "exploited", "will exploit", "would exploit"],
+    b2is:"identifier", b2correct:"when", b2opts:["when", "unless", "without", "had"]
+  },
+  {
+    id:"q7", type:"Type 0 (General Truth)", format:"inverted",
+    pre:"The system continuously ", mid:" the infrastructure ", post:" the power remains stable.",
+    b1is:"verb", b1correct:"maintains", b1opts:["maintains", "maintained", "will maintain", "would maintain"],
+    b2is:"identifier", b2correct:"providing that", b2opts:["providing that", "unless", "without", "had"]
+  },
+  {
+    id:"q8", type:"Type 0 (General Truth)", format:"inverted",
+    pre:"A bug automatically ", mid:" a crash ", post:" the new paradigm is secure.",
+    b1is:"verb", b1correct:"brings about", b1opts:["brings about", "brought about", "will bring about", "would bring about"],
+    b2is:"identifier", b2correct:"unless", b2opts:["unless", "providing that", "without", "had"]
+  },
+  {
+    id:"q9", type:"Type 0 (General Truth)", format:"inverted",
+    pre:"The network always ", mid:" unauthorized users ", post:" the detection system works.",
+    b1is:"verb", b1correct:"blocks", b1opts:["blocks", "blocked", "will block", "would block"],
+    b2is:"identifier", b2correct:"assuming that", b2opts:["assuming that", "unless", "without", "had"]
+  },
+  {
+    id:"q10", type:"Type 0 (General Truth)", format:"inverted",
+    pre:"The server never ", mid:" user anonymity ", post:" a direct legal mandate.",
+    b1is:"verb", b1correct:"compromises", b1opts:["compromises", "compromised", "will compromise", "would compromise"],
+    b2is:"identifier", b2correct:"without", b2opts:["without", "unless", "providing that", "when"]
+  },
+  {
+    id:"q11", type:"Type 1 (Real Future)", format:"standard",
+    pre:"", mid:" the new malware breaches GlobalNet, it ", post:" catastrophic data loss.",
+    b1is:"identifier", b1correct:"Supposing", b1opts:["Supposing", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"will bring about", b2opts:["will bring about", "brings about", "would bring about", "had brought about"]
+  },
+  {
+    id:"q12", type:"Type 1 (Real Future)", format:"standard",
+    pre:"", mid:" we pull the plug on the compromised server, the infection ", post:" to the mainframe.",
+    b1is:"identifier", b1correct:"Unless", b1opts:["Unless", "Providing that", "Without", "Had"],
+    b2is:"verb", b2correct:"will spread", b2opts:["will spread", "spreads", "would spread", "had spread"]
+  },
+  {
+    id:"q13", type:"Type 1 (Real Future)", format:"standard",
+    pre:"", mid:" the engineers streamline the infrastructure, the update ", post:" smoothly.",
+    b1is:"identifier", b1correct:"Providing that", b1opts:["Providing that", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"will deploy", b2opts:["will deploy", "deploys", "would deploy", "had deployed"]
+  },
+  {
+    id:"q14", type:"Type 1 (Real Future)", format:"standard",
+    pre:"", mid:" GlobalNet releases the patch, it ", post:" the zero-day vulnerability.",
+    b1is:"identifier", b1correct:"When", b1opts:["When", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"will fix", b2opts:["will fix", "fixes", "would fix", "had fixed"]
+  },
+  {
+    id:"q15", type:"Type 1 (Real Future)", format:"standard",
+    pre:"", mid:" the client agrees to this robust paradigm, we ", post:" the contract tomorrow.",
+    b1is:"identifier", b1correct:"Assuming that", b1opts:["Assuming that", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"will sign", b2opts:["will sign", "signs", "would sign", "had signed"]
+  },
+  {
+    id:"q16", type:"Type 1 (Real Future)", format:"inverted",
+    pre:"We ", mid:" the new infrastructure globally ", post:" the tests succeed tonight.",
+    b1is:"verb", b1correct:"will implement", b1opts:["will implement", "implement", "would implement", "had implemented"],
+    b2is:"identifier", b2correct:"on condition that", b2opts:["on condition that", "unless", "without", "had"]
+  },
+  {
+    id:"q17", type:"Type 1 (Real Future)", format:"inverted",
+    pre:"The infection ", mid:" a total collapse ", post:" we isolate the vulnerability immediately.",
+    b1is:"verb", b1correct:"will bring about", b1opts:["will bring about", "brings about", "would bring about", "had brought about"],
+    b2is:"identifier", b2correct:"unless", b2opts:["unless", "assuming that", "without", "had"]
+  },
+  {
+    id:"q18", type:"Type 1 (Real Future)", format:"inverted",
+    pre:"They ", mid:" the backdoor tonight ", post:" they find the opaque entry point.",
+    b1is:"verb", b1correct:"will exploit", b1opts:["will exploit", "exploit", "would exploit", "had exploited"],
+    b2is:"identifier", b2correct:"supposing", b2opts:["supposing", "unless", "without", "had"]
+  },
+  {
+    id:"q19", type:"Type 1 (Real Future)", format:"inverted",
+    pre:"I ", mid:" immediately ", post:" the alert triggers.",
+    b1is:"verb", b1correct:"will pull the plug", b1opts:["will pull the plug", "pull the plug", "would pull the plug", "had pulled the plug"],
+    b2is:"identifier", b2correct:"when", b2opts:["when", "unless", "without", "had"]
+  },
+  {
+    id:"q20", type:"Type 1 (Real Future)", format:"inverted",
+    pre:"The authorities ", mid:" his anonymity ", post:" a secure encrypted proxy.",
+    b1is:"verb", b1correct:"will compromise", b1opts:["will compromise", "compromise", "would compromise", "had compromised"],
+    b2is:"identifier", b2correct:"without", b2opts:["without", "unless", "assuming that", "when"]
+  },
+  {
+    id:"q21", type:"Type 2 (Unreal Present)", format:"standard",
+    pre:"", mid:" you had total anonymity on GlobalNet; what ", post:" you investigate?",
+    b1is:"identifier", b1correct:"Imagine", b1opts:["Imagine", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"would", b2opts:["would", "will", "do", "had"]
+  },
+  {
+    id:"q22", type:"Type 2 (Unreal Present)", format:"standard",
+    pre:"", mid:" their security protocols weren't so opaque, we ", post:" the flaw.",
+    b1is:"identifier", b1correct:"If only", b1opts:["If only", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"could identify", b2opts:["could identify", "can identify", "identified", "could have identified"]
+  },
+  {
+    id:"q23", type:"Type 2 (Unreal Present)", format:"standard",
+    pre:"", mid:" a robust infrastructure protected us, GlobalNet ", post:" daily breaches.",
+    b1is:"identifier", b1correct:"Unless", b1opts:["Unless", "Providing that", "Without", "Had"],
+    b2is:"verb", b2correct:"would face", b2opts:["would face", "will face", "faces", "would have faced"]
+  },
+  {
+    id:"q24", type:"Type 2 (Unreal Present)", format:"standard",
+    pre:"", mid:" a new paradigm existed, hackers ", post:" to bypass the firewall.",
+    b1is:"identifier", b1correct:"Supposing", b1opts:["Supposing", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"might struggle", b2opts:["might struggle", "may struggle", "struggled", "might have struggled"]
+  },
+  {
+    id:"q25", type:"Type 2 (Unreal Present)", format:"standard",
+    pre:"", mid:" our streamlined interface, users ", post:" fewer errors.",
+    b1is:"identifier", b1correct:"Without", b1opts:["Without", "Unless", "Assuming that", "When"],
+    b2is:"verb", b2correct:"would spot", b2opts:["would spot", "will spot", "spotted", "would have spotted"]
+  },
+  {
+    id:"q26", type:"Type 2 (Unreal Present)", format:"inverted",
+    pre:"The team ", mid:" a complete network overhaul ", post:" they had the resources.",
+    b1is:"verb", b1correct:"would bring about", b1opts:["would bring about", "will bring about", "brings about", "would have brought about"],
+    b2is:"identifier", b2correct:"providing that", b2opts:["providing that", "unless", "without", "had"]
+  },
+  {
+    id:"q27", type:"Type 2 (Unreal Present)", format:"inverted",
+    pre:"The robust system ", mid:" the exploit instantly ", post:" it functioned properly.",
+    b1is:"verb", b1correct:"would block", b1opts:["would block", "will block", "blocks", "would have blocked"],
+    b2is:"identifier", b2correct:"assuming that", b2opts:["assuming that", "unless", "without", "had"]
+  },
+  {
+    id:"q28", type:"Type 2 (Unreal Present)", format:"inverted",
+    pre:"Nobody ", mid:" about data loss ", post:" the infrastructure were self-healing.",
+    b1is:"verb", b1correct:"would worry", b1opts:["would worry", "will worry", "worries", "would have worried"],
+    b2is:"identifier", b2correct:"on condition that", b2opts:["on condition that", "unless", "without", "had"]
+  },
+  {
+    id:"q29", type:"Type 2 (Unreal Present)", format:"inverted",
+    pre:"I ", mid:" on our tracking operation ", post:" GlobalNet went completely offline.",
+    b1is:"verb", b1correct:"wouldn't pull the plug", b1opts:["wouldn't pull the plug", "won't pull the plug", "didn't pull the plug", "wouldn't have pulled the plug"],
+    b2is:"identifier", b2correct:"unless", b2opts:["unless", "assuming that", "without", "had"]
+  },
+  {
+    id:"q30", type:"Type 2 (Unreal Present)", format:"inverted",
+    pre:"He ", mid:" hidden ", post:" the vulnerability in his opaque code.",
+    b1is:"verb", b1correct:"would remain", b1opts:["would remain", "will remain", "remains", "would have remained"],
+    b2is:"identifier", b2correct:"without", b2opts:["without", "unless", "providing that", "when"]
+  },
+  {
+    id:"q31", type:"Type 3 (Unreal Past)", format:"standard",
+    pre:"", mid:" the admins patched the vulnerability, hackers ", post:" the system.",
+    b1is:"identifier", b1correct:"Had", b1opts:["Had", "Unless", "When", "Providing that"],
+    b2is:"verb", b2correct:"would not have exploited", b2opts:["would not have exploited", "would not exploit", "will not exploit", "had not exploited"]
+  },
+  {
+    id:"q32", type:"Type 3 (Unreal Past)", format:"standard",
+    pre:"", mid:" the developers had foreseen the flaw, it ", post:" the crash.",
+    b1is:"identifier", b1correct:"If only", b1opts:["If only", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"would not have brought about", b2opts:["would not have brought about", "would not bring about", "did not bring about", "will not bring about"]
+  },
+  {
+    id:"q33", type:"Type 3 (Unreal Past)", format:"standard",
+    pre:"", mid:" the encryption had been robust, the data theft ", post:".",
+    b1is:"identifier", b1correct:"Assuming that", b1opts:["Assuming that", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"could have been prevented", b2opts:["could have been prevented", "could be prevented", "will be prevented", "was prevented"]
+  },
+  {
+    id:"q34", type:"Type 3 (Unreal Past)", format:"standard",
+    pre:"", mid:" his digital anonymity masking his location, the authorities ", post:" him.",
+    b1is:"identifier", b1correct:"Without", b1opts:["Without", "Unless", "If only", "When"],
+    b2is:"verb", b2correct:"would have arrested", b2opts:["would have arrested", "would arrest", "will arrest", "had arrested"]
+  },
+  {
+    id:"q35", type:"Type 3 (Unreal Past)", format:"standard",
+    pre:"", mid:" the insiders had leaked the opaque passwords, the breach ", post:".",
+    b1is:"identifier", b1correct:"Unless", b1opts:["Unless", "Providing that", "Without", "Had"],
+    b2is:"verb", b2correct:"would never have happened", b2opts:["would never have happened", "would never happen", "will never happen", "never happened"]
+  },
+  {
+    id:"q36", type:"Type 3 (Unreal Past)", format:"inverted",
+    pre:"The primary database ", mid:" ", post:" the CEO had pulled the plug instantly.",
+    b1is:"verb", b1correct:"might have survived", b1opts:["might have survived", "might survive", "survives", "surviving"],
+    b2is:"identifier", b2correct:"supposing", b2opts:["supposing", "unless", "without", "had"]
+  },
+  {
+    id:"q37", type:"Type 3 (Unreal Past)", format:"inverted",
+    pre:"The server ", mid:" the traffic spike ", post:" the IT team had streamlined the infrastructure.",
+    b1is:"verb", b1correct:"would have handled", b1opts:["would have handled", "would handle", "will handle", "handled"],
+    b2is:"identifier", b2correct:"providing that", b2opts:["providing that", "unless", "without", "had"]
+  },
+  {
+    id:"q38", type:"Type 3 (Unreal Past)", format:"inverted",
+    pre:"The exploit ", mid:" completely ", post:" the new paradigm had been deployed.",
+    b1is:"verb", b1correct:"would have failed", b1opts:["would have failed", "would fail", "will fail", "failed"],
+    b2is:"identifier", b2correct:"on condition that", b2opts:["on condition that", "unless", "without", "had"]
+  },
+  {
+    id:"q39", type:"Type 3 (Unreal Past)", format:"inverted",
+    pre:"The malware ", mid:" a system failure ", post:" the firewall blocked the intrusion.",
+    b1is:"verb", b1correct:"would not have brought about", b1opts:["would not have brought about", "would not bring about", "will not bring about", "did not bring about"],
+    b2is:"identifier", b2correct:"had", b2opts:["had", "unless", "if only", "without"]
+  },
+  {
+    id:"q40", type:"Type 3 (Unreal Past)", format:"inverted",
+    pre:"The syndicates ", mid:" her coordinates ", post:" the vulnerability in her router.",
+    b1is:"verb", b1correct:"would not have found", b1opts:["would not have found", "would not find", "will not find", "did not find"],
+    b2is:"identifier", b2correct:"without", b2opts:["without", "unless", "providing that", "when"]
+  },
+  {
+    id:"q41", type:"Mixed 3/2 (Past → Present)", format:"standard",
+    pre:"", mid:" they upgraded the infrastructure last year, GlobalNet ", post:" impenetrable today.",
+    b1is:"identifier", b1correct:"Had", b1opts:["Had", "Unless", "When", "Assuming that"],
+    b2is:"verb", b2correct:"would be", b2opts:["would be", "will be", "would have been", "is"]
+  },
+  {
+    id:"q42", type:"Mixed 3/2 (Past → Present)", format:"standard",
+    pre:"", mid:" the terms of service hadn't been so opaque back then, users ", post:" the platform now.",
+    b1is:"identifier", b1correct:"If only", b1opts:["If only", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"would trust", b2opts:["would trust", "will trust", "would have trusted", "trust"]
+  },
+  {
+    id:"q43", type:"Mixed 3/2 (Past → Present)", format:"standard",
+    pre:"", mid:" the IT team had streamlined the code in Phase 1, the servers ", post:" smoothly right now.",
+    b1is:"identifier", b1correct:"Supposing", b1opts:["Supposing", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"would run", b2opts:["would run", "will run", "would have run", "run"]
+  },
+  {
+    id:"q44", type:"Mixed 3/2 (Past → Present)", format:"standard",
+    pre:"", mid:" they had adopted the new paradigm early on, their security ", post:" so fragile today.",
+    b1is:"identifier", b1correct:"Assuming that", b1opts:["Assuming that", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"would not be", b2opts:["would not be", "will not be", "would not have been", "is not"]
+  },
+  {
+    id:"q45", type:"Mixed 3/2 (Past → Present)", format:"standard",
+    pre:"", mid:" the robust protocols installed last month, we ", post:" a massive data leak right now.",
+    b1is:"identifier", b1correct:"Without", b1opts:["Without", "Unless", "Assuming that", "When"],
+    b2is:"verb", b2correct:"would be facing", b2opts:["would be facing", "will be facing", "would have faced", "are facing"]
+  },
+  {
+    id:"q46", type:"Mixed 3/2 (Past → Present)", format:"inverted",
+    pre:"The network ", mid:" offline today ", post:" the attackers had exploited the vulnerability yesterday.",
+    b1is:"verb", b1correct:"would be", b1opts:["would be", "will be", "would have been", "is"],
+    b2is:"identifier", b2correct:"assuming that", b2opts:["assuming that", "unless", "without", "had"]
+  },
+  {
+    id:"q47", type:"Mixed 3/2 (Past → Present)", format:"inverted",
+    pre:"The entire database ", mid:" corrupted right now ", post:" the engineers had pulled the plug during the attack.",
+    b1is:"verb", b1correct:"would be", b1opts:["would be", "will be", "would have been", "is"],
+    b2is:"identifier", b2correct:"unless", b2opts:["unless", "providing that", "without", "had"]
+  },
+  {
+    id:"q48", type:"Mixed 3/2 (Past → Present)", format:"inverted",
+    pre:"They ", mid:" in danger today ", post:" they had secured their anonymity online.",
+    b1is:"verb", b1correct:"would not be", b1opts:["would not be", "will not be", "would not have been", "are not"],
+    b2is:"identifier", b2correct:"providing that", b2opts:["providing that", "unless", "without", "had"]
+  },
+  {
+    id:"q49", type:"Mixed 3/2 (Past → Present)", format:"inverted",
+    pre:"The company ", mid:" facing this crisis now ", post:" the CEO listened to the warnings.",
+    b1is:"verb", b1correct:"would not be", b1opts:["would not be", "will not be", "would not have been", "is not"],
+    b2is:"identifier", b2correct:"had", b2opts:["had", "unless", "if only", "without"]
+  },
+  {
+    id:"q50", type:"Mixed 3/2 (Past → Present)", format:"inverted",
+    pre:"It ", mid:" constant maintenance today ", post:" the system had been robust enough to handle the surge.",
+    b1is:"verb", b1correct:"would not require", b1opts:["would not require", "will not require", "would not have required", "does not require"],
+    b2is:"identifier", b2correct:"on condition that", b2opts:["on condition that", "unless", "without", "had"]
+  },
+  {
+    id:"q51", type:"Mixed 2/3 (Present → Past)", format:"standard",
+    pre:"", mid:" GlobalNet were riddled with vulnerabilities, hackers ", post:" it so relentlessly last week.",
+    b1is:"identifier", b1correct:"Unless", b1opts:["Unless", "Providing that", "Without", "Had"],
+    b2is:"verb", b2correct:"would not have targeted", b2opts:["would not have targeted", "would not target", "did not target", "will not target"]
+  },
+  {
+    id:"q52", type:"Mixed 2/3 (Present → Past)", format:"standard",
+    pre:"", mid:" he were a skilled coder, he ", post:" the backdoor before it was patched.",
+    b1is:"identifier", b1correct:"If only", b1opts:["If only", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"could have exploited", b2opts:["could have exploited", "could exploit", "exploited", "will exploit"]
+  },
+  {
+    id:"q53", type:"Mixed 2/3 (Present → Past)", format:"standard",
+    pre:"", mid:" I valued my anonymity, I ", post:" a GlobalNet profile in the first place.",
+    b1is:"identifier", b1correct:"Supposing", b1opts:["Supposing", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"would never have created", b2opts:["would never have created", "would never create", "never created", "will never create"]
+  },
+  {
+    id:"q54", type:"Mixed 2/3 (Present → Past)", format:"standard",
+    pre:"", mid:" she were in charge; she ", post:" the moment the breach was detected.",
+    b1is:"identifier", b1correct:"Imagine", b1opts:["Imagine", "Unless", "Without", "Had"],
+    b2is:"verb", b2correct:"would have pulled the plug", b2opts:["would have pulled the plug", "would pull the plug", "pulled the plug", "will pull the plug"]
+  },
+  {
+    id:"q55", type:"Mixed 2/3 (Present → Past)", format:"standard",
+    pre:"", mid:" a robust and streamlined architecture, the system ", post:" during yesterday's stress test.",
+    b1is:"identifier", b1correct:"Without", b1opts:["Without", "Unless", "Assuming that", "When"],
+    b2is:"verb", b2correct:"would have collapsed", b2opts:["would have collapsed", "would collapse", "will collapse", "collapsed"]
+  },
+  {
+    id:"q56", type:"Mixed 2/3 (Present → Past)", format:"inverted",
+    pre:"It ", mid:" the malware injection last night ", post:" the paradigm were as secure as they claim.",
+    b1is:"verb", b1correct:"should have blocked", b1opts:["should have blocked", "should block", "will block", "blocked"],
+    b2is:"identifier", b2correct:"providing that", b2opts:["providing that", "unless", "without", "had"]
+  },
+  {
+    id:"q57", type:"Mixed 2/3 (Present → Past)", format:"inverted",
+    pre:"The rival corporation ", mid:" the algorithms ", post:" the source code were completely opaque.",
+    b1is:"verb", b1correct:"could never have stolen", b1opts:["could never have stolen", "could never steal", "can never steal", "never stole"],
+    b2is:"identifier", b2correct:"on condition that", b2opts:["on condition that", "unless", "without", "had"]
+  },
+  {
+    id:"q58", type:"Mixed 2/3 (Present → Past)", format:"inverted",
+    pre:"The network ", mid:" the cyberattack seamlessly ", post:" the infrastructure were truly modernized.",
+    b1is:"verb", b1correct:"would have handled", b1opts:["would have handled", "would handle", "will handle", "handled"],
+    b2is:"identifier", b2correct:"assuming that", b2opts:["assuming that", "unless", "without", "had"]
+  },
+  {
+    id:"q59", type:"Mixed 2/3 (Present → Past)", format:"inverted",
+    pre:"They ", mid:" the emergency response protocols months ago ", post:" the organization were less bureaucratic.",
+    b1is:"verb", b1correct:"would have streamlined", b1opts:["would have streamlined", "would streamline", "will streamline", "streamlined"],
+    b2is:"identifier", b2correct:"if only", b2opts:["if only", "unless", "without", "had"]
+  },
+  {
+    id:"q60", type:"Mixed 2/3 (Present → Past)", format:"inverted",
+    pre:"It ", mid:" the initial crash yesterday ", post:" their software were inherently flawed.",
+    b1is:"verb", b1correct:"would not have brought about", b1opts:["would not have brought about", "would not bring about", "does not bring about", "will not bring about"],
+    b2is:"identifier", b2correct:"unless", b2opts:["unless", "assuming that", "without", "had"]
+  },
+];
+
+/* ========= STATE ========= */
+let teamNo = "";
+let clientId = "";
+let role = "";          // "P1" | "P2" | "SOLO"
+let myBlank = "";       // "b1" | "b2" | "both"
+let round = [];         // array of question ids for this game (shuffled)
+let qById = {};         // id -> question object (+ shuffled option arrays)
+let idx = 0;            // current question index within round
+let score = 0;
+let targetQuestions = DEFAULT_TARGET;
+let offline = false;
+let pollTimer = null;
+let autoAdvanceTimer = null;
+
+const $ = id => document.getElementById(id);
+
+/* index the bank by id */
+BANK.forEach(q => { qById[q.id] = q; });
+
+/* stable per-device id so a refresh keeps the same role */
+function getClientId(){
+  let id = null;
+  try { id = window.name && window.name.indexOf('arena:')===0 ? window.name.slice(6) : null; } catch(e){}
+  if(!id){
+    id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+    try { window.name = 'arena:'+id; } catch(e){}
+  }
+  return id;
+}
+
+/* ========= UTIL ========= */
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* Build a fresh shuffled round of `targetQuestions` questions, with options shuffled too. */
+function buildRound(){
+  const ids = shuffle(BANK.map(q=>q.id));
+  const n = (targetQuestions>0 && targetQuestions<=ids.length) ? targetQuestions : ids.length;
+  round = ids.slice(0, n);
+  // pre-shuffle option order per question for this round
+  round.forEach(id=>{
+    const q = qById[id];
+    q._b1 = shuffle(q.b1opts.slice());
+    q._b2 = shuffle(q.b2opts.slice());
+  });
+  idx = 0;
+}
+
+/* ========= NETWORK (leaderboard sync only) ========= */
+async function api(method, body, params){
+  if(!API_URL || API_URL.indexOf("PASTE_") === 0) throw new Error("no-api");
+  let url = API_URL;
+  if(params) url += (url.indexOf('?')>-1?'&':'?') + params;
+  const opts = { method, redirect:'follow' };
+  if(method === 'POST'){ opts.headers={'Content-Type':'text/plain;charset=utf-8'}; opts.body=JSON.stringify(body); }
+  const res = await fetch(url, opts);
+  return res.json();
+}
+
+/* Pull timer + target + presence from the leaderboard endpoint. */
+async function fetchLive(){
+  try{
+    const r = await api('GET', null, 'action=leaderboard');
+    if(r && r.ok){
+      if(r.timer) renderTimer(r.timer);
+      if(typeof r.target === 'number' && r.target>0){ targetQuestions = r.target; }
+      offline = false;
+      return r;
+    }
+  }catch(e){ /* fall through to offline */ }
+  offline = true;
+  return null;
+}
+
+/* Report the team's running score so the live board updates. Best-effort. */
+async function reportScore(){
+  if(offline) return;
+  try{ await api('POST', {action:'score', teamNo, clientId, score}); }catch(e){}
+}
+
+/* ========= JOIN SCREEN ========= */
+let selectedTeam = null;
+function buildTeamGrid(){
+  const g = $('teamGrid'); g.innerHTML='';
+  for(let n=1;n<=NUM_TEAMS;n++){
+    const b=document.createElement('button');
+    b.className='tnum'; b.textContent=n; b.dataset.n=n;
+    b.onclick=()=>{
+      if(b.classList.contains('full')) return;
+      [...g.children].forEach(x=>x.classList.remove('sel'));
+      b.classList.add('sel'); selectedTeam=String(n);
+      $('joinBtn').disabled=false;
+    };
+    g.appendChild(b);
+  }
+}
+
+/* ========= TIMER ========= */
+function renderTimer(timer){
+  if(!timer){ return; }
+  const rem = timer.remainingMs!=null ? timer.remainingMs
+            : (timer.expirationMs ? Math.max(0, timer.expirationMs - Date.now()) : 0);
+  if(!timer.running || rem<=0){ $('timer').textContent = timer.running? "00:00":"WAIT"; $('timer').className='timer'; return; }
+  const s=Math.floor(rem/1000), m=Math.floor(s/60), ss=String(s%60).padStart(2,'0');
+  $('timer').textContent = m+":"+ss;
+  $('timer').className='timer'+(s<30?' danger':s<60?' warn':'');
+}
+
+/* ========= RENDER ========= */
+function blankSpan(blankId, mine, value){
+  const cls = 'blank' + (mine?' b-mine':'') + (value?' filled':'');
+  return '<span class="'+cls+'" id="'+blankId+'">'+(value?esc(value):'____')+'</span>';
+}
+
+function fmtLabel(format){
+  return format==='inverted' ? 'Inverted · Result + Condition' : 'Standard · Condition + Result';
+}
+function taskLabel(kind){ return kind==='identifier' ? 'Identifier' : 'Verb form'; }
+
+function renderQuestion(){
+  const q = qById[round[idx]];
+  if(!q){ return; }
+  mySel = {b1:null, b2:null};
+  mySubmitted = false; partnerShown=false; nextQueued=false;
+
+  $('typeTag').textContent = q.type;
+  $('fmtTag').textContent  = fmtLabel(q.format);
+  $('qcount').textContent  = 'Question ' + (idx+1) + ' of ' + round.length;
+
+  // Sentence: capitalize first visible character. pre may be "" (blank starts sentence).
+  const startsWithBlank = (q.pre.trim()==='');
+  let pre = q.pre;
+  // We build sentence with the two blanks in order.
+  const b1mine = offline || myBlank==='b1';
+  const b2mine = offline || myBlank==='b2';
+  let html = esc(pre) + blankSpan('b1', b1mine, null) + esc(q.mid) + blankSpan('b2', b2mine, null) + esc(q.post);
+  if(startsWithBlank){ html = '<span class="capfirst"></span>' + html; } // blank itself shows capitalized correct option text already
+  $('sentence').innerHTML = html;
+
+  // Blank task tags are rendered inside the who-row by applyRoleVisibility().
+
+  buildOpts('b1Opts', q._b1, 'b1');
+  buildOpts('b2Opts', q._b2, 'b2');
+
+  applyRoleVisibility();
+
+  $('feedback').className='feedback'; $('feedback').innerHTML='';
+  $('b1Status').className='partner-status hide'; $('b2Status').className='partner-status hide';
+  $('submitBtn').classList.remove('hide'); $('submitBtn').disabled=false; $('submitBtn').textContent='Submit My Answer';
+  clearTimeout(autoAdvanceTimer);
+  $('scorePill').textContent = score + ' pts';
+}
+
+function applyRoleVisibility(){
+  const c1=$('b1Clause'), c2=$('b2Clause');
+  c1.classList.remove('mine','theirs'); c2.classList.remove('mine','theirs');
+
+  if(offline){
+    c1.classList.add('mine'); c2.classList.add('mine');
+    $('b1Who').innerHTML = 'Blank 1'+tagHtml('b1'); $('b2Who').innerHTML='Blank 2'+tagHtml('b2');
+    enableOpts($('b1Opts'),true); enableOpts($('b2Opts'),true);
+    return;
+  }
+  if(myBlank==='b1'){
+    c1.classList.add('mine');  c2.classList.add('theirs');
+    $('b1Who').innerHTML = 'Blank 1 · YOU (Player 1)'+tagHtml('b1');
+    $('b2Who').innerHTML = 'Blank 2 · Partner (Player 2)'+tagHtml('b2');
+    enableOpts($('b1Opts'),true);  enableOpts($('b2Opts'),false);
+  }else{
+    c1.classList.add('theirs'); c2.classList.add('mine');
+    $('b1Who').innerHTML = 'Blank 1 · Partner (Player 1)'+tagHtml('b1');
+    $('b2Who').innerHTML = 'Blank 2 · YOU (Player 2)'+tagHtml('b2');
+    enableOpts($('b1Opts'),false); enableOpts($('b2Opts'),true);
+  }
+}
+function tagHtml(which){
+  const q=qById[round[idx]]; const kind = which==='b1'?q.b1is:q.b2is;
+  return '<span class="tasktag '+kind+'">'+taskLabel(kind)+'</span>';
+}
+
+function enableOpts(container, enabled){
+  container.classList.toggle('locked', !enabled);
+  [...container.children].forEach(b=>{ b.disabled = !enabled; });
+}
+
+function buildOpts(containerId, opts, which){
+  const c=$(containerId); c.innerHTML='';
+  opts.forEach(o=>{
+    const b=document.createElement('button'); b.className='opt'; b.textContent=o;
+    b.onclick=()=>{
+      if(mySubmitted) return;
+      const mine = offline || which===myBlank;
+      if(!mine) return;
+      [...c.children].forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+      mySel[which]=o;
+      const blank=$(which); if(blank){ blank.textContent = displayValue(which,o); blank.classList.add('filled'); }
+    };
+    c.appendChild(b);
+  });
+}
+
+/* If a blank begins the sentence, show its option capitalized in the blank. */
+function displayValue(which, o){
+  const q=qById[round[idx]];
+  if(which==='b1' && q.pre.trim()===''){ return cap(o); }
+  return o;
+}
+
+/* ========= SELECTION STATE ========= */
+let mySel = {b1:null, b2:null};
+let mySubmitted = false;
+let partnerShown = false;
+let nextQueued = false;
+
+/* ========= SUBMIT ========= */
+function submit(){
+  if(mySubmitted) return;
+  const q = qById[round[idx]];
+
+  if(offline){
+    if(mySel.b1===null || mySel.b2===null){ toast("Fill BOTH blanks first!"); return; }
+    mySubmitted=true;
+    const ok1 = mySel.b1===q.b1correct, ok2 = mySel.b2===q.b2correct;
+    if(ok1) score+=POINTS_PER_BLANK; if(ok2) score+=POINTS_PER_BLANK;
+    markBlank('b1', ok1, mySel.b1, q.b1correct);
+    markBlank('b2', ok2, mySel.b2, q.b2correct);
+    $('scorePill').textContent = score+' pts';
+    showJointFeedback(ok1, ok2);
+    $('submitBtn').classList.add('hide');
+    reportScore();
+    queueAdvance();
+    return;
+  }
+
+  // ONLINE co-op: I answer only my blank.
+  const mine = mySel[myBlank];
+  if(mine===null){ toast("Pick your answer first!"); return; }
+  mySubmitted=true;
+  const correctForm = myBlank==='b1' ? q.b1correct : q.b2correct;
+  const ok = mine===correctForm;
+  if(ok) score+=POINTS_PER_BLANK;
+  markBlank(myBlank, ok, mine, correctForm);
+  $('scorePill').textContent = score+' pts';
+  $('submitBtn').classList.add('hide');
+  reportScore();
+  // record my answer for partner sync, then wait for partner
+  recordCoop(ok, mine);
+}
+
+function markBlank(which, ok, picked, correctForm){
+  const c = which==='b1' ? $('b1Opts') : $('b2Opts');
+  [...c.children].forEach(b=>{
+    b.classList.remove('sel');
+    if(b.textContent===correctForm) b.classList.add('right');
+    else if(b.textContent===picked && !ok) b.classList.add('wrong');
+  });
+  const blank=$(which);
+  if(blank){ blank.textContent=displayValue(which, correctForm); blank.className='blank '+(ok?'right':'wrong'); }
+  const st = which==='b1' ? $('b1Status') : $('b2Status');
+  st.className='partner-status '+(ok?'ok':'bad');
+  st.textContent = ok ? '✓ Correct (+'+POINTS_PER_BLANK+')' : '✗ Answer → '+correctForm;
+}
+
+function showJointFeedback(ok1, ok2){
+  const fb=$('feedback');
+  const finishing = idx >= round.length-1;
+  const both = ok1&&ok2;
+  fb.className='feedback show '+(both?'good':'bad');
+  fb.innerHTML = (both? '<strong>✓ Perfect!</strong> +'+(POINTS_PER_BLANK*2)+' points. '
+                      : '<strong>Check the highlighted answers.</strong> ')
+               + (finishing?'Finishing…':'Next question…');
+}
+
+/* ========= CO-OP SYNC (online) =========
+   We use the backend only for the live leaderboard + timer + target.
+   Partner answer-state is shared through a lightweight team channel keyed
+   by team number on the same endpoint (action=coop). If the backend does
+   not implement 'coop', we degrade gracefully: each player still answers
+   their own blank, scores post to the board, and advance is local. */
+let coopState = null;
+async function recordCoop(ok, picked){
+  if(offline){ return; }
+  // try to post my answer to the shared team channel
+  let posted=false;
+  try{
+    const r = await api('POST', {action:'coop', op:'answer', teamNo, clientId, role,
+                                 idx, blank:myBlank, ok, picked});
+    if(r && r.ok){ posted=true; coopState=r.team||null; }
+  }catch(e){}
+  if(!posted){
+    // backend has no coop support — reveal partner placeholder + advance solo
+    revealNextSolo();
+    return;
+  }
+  // begin polling for partner completion on this question
+  pollCoop();
+}
+
+async function pollCoop(){
+  if(offline || mySubmitted===false) return;
+  try{
+    const r = await api('POST', {action:'coop', op:'state', teamNo, clientId, idx});
+    if(r && r.ok && r.team){
+      coopState = r.team;
+      const partner = role==='P1' ? r.team.p2 : r.team.p1;
+      const partnerBlank = myBlank==='b1' ? 'b2' : 'b1';
+      if(partner && partner.idx===idx && partner.done){
+        showPartner(partnerBlank, partner.ok, partner.picked);
+      }
+      $('waitPartner').classList.toggle('show', !(partner&&partner.done));
+      if(r.team.bothDone && r.team.idx===idx){
+        revealNextCoop();
+        return;
+      }
+    }
+  }catch(e){}
+  setTimeout(pollCoop, 1500);
+}
+
+function showPartner(which, ok, picked){
+  if(partnerShown) return; partnerShown=true;
+  const q=qById[round[idx]];
+  const correctForm = which==='b1'?q.b1correct:q.b2correct;
+  markBlank(which, ok, picked, correctForm);
+  const st = which==='b1' ? $('b1Status') : $('b2Status');
+  st.textContent = (ok?'✓ Partner correct (+'+POINTS_PER_BLANK+')':'✗ Partner → '+correctForm);
+}
+
+function revealNextCoop(){
+  if(nextQueued) return; nextQueued=true;
+  const q=qById[round[idx]];
+  // reveal my-only feedback already shown via markBlank; show transition
+  const fb=$('feedback');
+  const finishing = idx >= round.length-1;
+  fb.className='feedback show good';
+  fb.innerHTML = '<strong>Both players answered.</strong> '+(finishing?'Finishing…':'Next question…');
+  clearTimeout(autoAdvanceTimer);
+  autoAdvanceTimer=setTimeout(advance, 1100);
+}
+
+function revealNextSolo(){
+  // No coop backend: also reveal the partner blank's correct answer so the
+  // sentence is complete, then advance.
+  const q=qById[round[idx]];
+  const partnerBlank = myBlank==='b1'?'b2':'b1';
+  const correctForm = partnerBlank==='b1'?q.b1correct:q.b2correct;
+  const c = partnerBlank==='b1'?$('b1Opts'):$('b2Opts');
+  [...c.children].forEach(b=>{ if(b.textContent===correctForm) b.classList.add('right'); });
+  const blank=$(partnerBlank); if(blank){ blank.textContent=displayValue(partnerBlank,correctForm); blank.className='blank right'; }
+  const fb=$('feedback');
+  const finishing = idx >= round.length-1;
+  fb.className='feedback show good';
+  fb.innerHTML = '<strong>Answer submitted.</strong> '+(finishing?'Finishing…':'Next question…');
+  clearTimeout(autoAdvanceTimer);
+  autoAdvanceTimer=setTimeout(advance, 1100);
+}
+
+/* ========= ADVANCE ========= */
+function queueAdvance(){
+  clearTimeout(autoAdvanceTimer);
+  autoAdvanceTimer=setTimeout(advance, 1100);
+}
+function advance(){
+  idx++;
+  if(idx >= round.length){ finish(); return; }
+  renderQuestion();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function finish(){
+  if(pollTimer) clearInterval(pollTimer);
+  $('game').classList.add('hide'); $('done').classList.remove('hide');
+  $('finalScore').textContent = score;
+  reportScore();
+}
+
+/* ========= UI HELPERS ========= */
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ========= MAIN POLL (timer + target refresh) ========= */
+function startPolling(){
+  const tick = async ()=>{ await fetchLive(); };
+  tick();
+  pollTimer = setInterval(tick, 3000);
+}
+
+/* ========= WIRE UP ========= */
+clientId = getClientId();
+buildTeamGrid();
+
+$('joinBtn').onclick = async ()=>{
+  if(!selectedTeam){ toast("Pick a team number."); return; }
+  $('joinBtn').textContent='Loading…'; $('joinBtn').disabled=true;
+
+  // get current target + timer + presence
+  await fetchLive();
+
+  // try to claim a role on the team via coop channel
+  let claimed=false;
+  if(!offline){
+    try{
+      const r = await api('POST', {action:'coop', op:'join', teamNo:selectedTeam, clientId});
+      if(r && r.full){
+        toast("Team "+selectedTeam+" already has two players. Pick another.");
+        [...$('teamGrid').children].forEach(b=>{ if(b.dataset.n===selectedTeam){ b.classList.add('full'); b.classList.remove('sel'); } });
+        selectedTeam=null; $('joinBtn').textContent='Enter the Arena'; $('joinBtn').disabled=true; return;
+      }
+      if(r && r.ok){ role=r.role; myBlank = (role==='P1')?'b1':'b2'; claimed=true; }
+    }catch(e){}
+  }
+
+  teamNo = selectedTeam;
+  if(!claimed){
+    // Solo / offline mode: one device fills both blanks.
+    offline = true; role='SOLO'; myBlank='both';
+    $('rolePill').textContent='Solo';
+    $('connNote').textContent = "Solo mode · one device, both blanks";
+  }else{
+    $('rolePill').textContent = role==='P1' ? 'Player 1 · Blank 1' : 'Player 2 · Blank 2';
+    $('connNote').textContent = "Live · synced to leaderboard";
+    $('waitPartner').firstChild.textContent='Waiting for your partner to join Team '+teamNo;
+  }
+
+  buildRound();
+  $('teamPill').textContent='Team '+teamNo;
+  $('join').classList.add('hide'); $('game').classList.remove('hide');
+  renderQuestion();
+  startPolling();
+};
+
+$('submitBtn').onclick = submit;
+
+$('againBtn').onclick = ()=>{
+  clearTimeout(autoAdvanceTimer);
+  score=0; $('finalScore').textContent='0';
+  buildRound();                  // fresh shuffled order + reshuffled options
+  $('done').classList.add('hide'); $('game').classList.remove('hide');
+  renderQuestion();
+  if(!pollTimer) startPolling();
+};
+</script>
+</body>
+</html>
