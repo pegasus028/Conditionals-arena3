@@ -140,7 +140,7 @@
     <p class="hint">Two players per team. Tap the <strong>same number</strong> as your partner.
        The <strong>first</strong> to join is <strong>Player&nbsp;1</strong> and completes the <em>first half</em> of each sentence;
        the <strong>second</strong> is <strong>Player&nbsp;2</strong> and completes the <em>second half</em>.
-       Your half appears in your pane with a blank to fill — either a <strong>conditional identifier</strong> (When, Unless, Without…) or a <strong>verb form</strong>.</p>
+       Your half appears in your pane with a blank to fill — choose the correct <strong>verb tense</strong> for that part of the conditional sentence.</p>
     <div class="teamgrid" id="teamGrid"></div>
     <button class="btn" id="joinBtn" disabled>Enter the Arena</button>
   </section>
@@ -206,423 +206,423 @@ const POINTS_PER_BLANK = 5;       // each correct blank scores this
 const BANK = [
   {
     id:"q1", type:"Type 0 (General Truth)", format:"standard",
-    pre:"", mid:" a hacker discovers a vulnerability, they immediately ", post:" it.",
-    p1pre:"", p1post:" a hacker discovers a vulnerability,", p2pre:" they immediately ", p2post:" it.",
-    b1is:"identifier", b1correct:"When", b1opts:["When", "Unless", "Without", "Had"],
+    pre:"When a hacker ", mid:" a vulnerability, they immediately ", post:" it.",
+    p1pre:"When a hacker ", p1post:" a vulnerability,", p2pre:" they immediately ", p2post:" it.",
+    b1is:"verb", b1correct:"discovers", b1opts:["discovers", "discovered", "will discover", "had discovered"],
     b2is:"verb", b2correct:"exploit", b2opts:["exploit", "exploited", "will exploit", "would exploit"]
   },
   {
     id:"q2", type:"Type 0 (General Truth)", format:"standard",
-    pre:"", mid:" the infrastructure is robust, the system automatically ", post:" unauthorized access.",
-    p1pre:"", p1post:" the infrastructure is robust,", p2pre:" the system automatically ", p2post:" unauthorized access.",
-    b1is:"identifier", b1correct:"Assuming that", b1opts:["Assuming that", "Unless", "Without", "Had"],
+    pre:"Assuming that the infrastructure ", mid:" robust, the system automatically ", post:" unauthorized access.",
+    p1pre:"Assuming that the infrastructure ", p1post:" robust,", p2pre:" the system automatically ", p2post:" unauthorized access.",
+    b1is:"verb", b1correct:"is", b1opts:["is", "was", "had been", "will be"],
     b2is:"verb", b2correct:"blocks", b2opts:["blocks", "blocked", "had blocked", "would block"]
   },
   {
     id:"q3", type:"Type 0 (General Truth)", format:"standard",
-    pre:"", mid:" they streamline the code, the server constantly ", post:" under heavy loads.",
-    p1pre:"", p1post:" they streamline the code,", p2pre:" the server constantly ", p2post:" under heavy loads.",
-    b1is:"identifier", b1correct:"Unless", b1opts:["Unless", "Providing that", "Without", "Had"],
+    pre:"Unless they ", mid:" the code, the server constantly ", post:" under heavy loads.",
+    p1pre:"Unless they ", p1post:" the code,", p2pre:" the server constantly ", p2post:" under heavy loads.",
+    b1is:"verb", b1correct:"streamline", b1opts:["streamline", "streamlined", "will streamline", "had streamlined"],
     b2is:"verb", b2correct:"lags", b2opts:["lags", "lagged", "had lagged", "has lagged"]
   },
   {
     id:"q4", type:"Type 0 (General Truth)", format:"standard",
-    pre:"", mid:" proper authorization, the firewall always ", post:" the connection.",
-    p1pre:"", p1post:" proper authorization,", p2pre:" the firewall always ", p2post:" the connection.",
-    b1is:"identifier", b1correct:"Without", b1opts:["Without", "Unless", "Assuming that", "When"],
+    pre:"Without a user ", mid:" proper authorization, the firewall always ", post:" the connection.",
+    p1pre:"Without a user ", p1post:" proper authorization,", p2pre:" the firewall always ", p2post:" the connection.",
+    b1is:"verb", b1correct:"having", b1opts:["having", "has", "had", "to have"],
     b2is:"verb", b2correct:"blocks", b2opts:["blocks", "blocked", "had blocked", "has blocked"]
   },
   {
     id:"q5", type:"Type 0 (General Truth)", format:"standard",
-    pre:"", mid:" a user maintains anonymity, the dark web ", post:" free data exchange.",
-    p1pre:"", p1post:" a user maintains anonymity,", p2pre:" the dark web ", p2post:" free data exchange.",
-    b1is:"identifier", b1correct:"On condition that", b1opts:["On condition that", "Unless", "Without", "Had"],
+    pre:"On condition that a user ", mid:" anonymity, the dark web ", post:" free data exchange.",
+    p1pre:"On condition that a user ", p1post:" anonymity,", p2pre:" the dark web ", p2post:" free data exchange.",
+    b1is:"verb", b1correct:"maintains", b1opts:["maintains", "maintained", "will maintain", "had maintained"],
     b2is:"verb", b2correct:"allows", b2opts:["allows", "allowed", "had allowed", "has allowed"]
   },
   {
     id:"q6", type:"Type 0 (General Truth)", format:"inverted",
-    pre:"Hackers always ", mid:" the flaw ", post:" an opaque system is exposed.",
-    p1pre:"Hackers always ", p1post:" the flaw ", p2pre:"", p2post:" an opaque system is exposed.",
+    pre:"Hackers always ", mid:" the flaw when an opaque system ", post:".",
+    p1pre:"Hackers always ", p1post:" the flaw ", p2pre:"when an opaque system ", p2post:".",
     b1is:"verb", b1correct:"exploit", b1opts:["exploit", "exploited", "will exploit", "would exploit"],
-    b2is:"identifier", b2correct:"when", b2opts:["when", "unless", "without", "had"]
+    b2is:"verb", b2correct:"is exposed", b2opts:["is exposed", "was exposed", "had been exposed", "will be exposed"]
   },
   {
     id:"q7", type:"Type 0 (General Truth)", format:"inverted",
-    pre:"The system continuously ", mid:" the infrastructure ", post:" the power remains stable.",
-    p1pre:"The system continuously ", p1post:" the infrastructure ", p2pre:"", p2post:" the power remains stable.",
+    pre:"The system continuously ", mid:" the infrastructure providing that the power ", post:" stable.",
+    p1pre:"The system continuously ", p1post:" the infrastructure ", p2pre:"providing that the power ", p2post:" stable.",
     b1is:"verb", b1correct:"maintains", b1opts:["maintains", "maintained", "had maintained", "has maintained"],
-    b2is:"identifier", b2correct:"providing that", b2opts:["providing that", "unless", "without", "had"]
+    b2is:"verb", b2correct:"remains", b2opts:["remains", "remained", "will remain", "had remained"]
   },
   {
     id:"q8", type:"Type 0 (General Truth)", format:"inverted",
-    pre:"A bug automatically ", mid:" a crash ", post:" the new paradigm is secure.",
-    p1pre:"A bug automatically ", p1post:" a crash ", p2pre:"", p2post:" the new paradigm is secure.",
+    pre:"A bug automatically ", mid:" a crash unless the new paradigm ", post:" secure.",
+    p1pre:"A bug automatically ", p1post:" a crash ", p2pre:"unless the new paradigm ", p2post:" secure.",
     b1is:"verb", b1correct:"brings about", b1opts:["brings about", "brought about", "had brought about", "has brought about"],
-    b2is:"identifier", b2correct:"unless", b2opts:["unless", "providing that", "without", "had"]
+    b2is:"verb", b2correct:"is", b2opts:["is", "was", "had been", "will be"]
   },
   {
     id:"q9", type:"Type 0 (General Truth)", format:"inverted",
-    pre:"The network always ", mid:" unauthorized users ", post:" the detection system works.",
-    p1pre:"The network always ", p1post:" unauthorized users ", p2pre:"", p2post:" the detection system works.",
+    pre:"The network always ", mid:" unauthorized users assuming that the detection system ", post:".",
+    p1pre:"The network always ", p1post:" unauthorized users ", p2pre:"assuming that the detection system ", p2post:".",
     b1is:"verb", b1correct:"blocks", b1opts:["blocks", "blocked", "has blocked", "had blocked"],
-    b2is:"identifier", b2correct:"assuming that", b2opts:["assuming that", "unless", "without", "had"]
+    b2is:"verb", b2correct:"works", b2opts:["works", "worked", "will work", "had worked"]
   },
   {
     id:"q10", type:"Type 0 (General Truth)", format:"inverted",
-    pre:"The server never ", mid:" user anonymity ", post:" a direct legal mandate.",
-    p1pre:"The server never ", p1post:" user anonymity ", p2pre:"", p2post:" a direct legal mandate.",
+    pre:"The server never ", mid:" user anonymity without a direct legal mandate ", post:" it.",
+    p1pre:"The server never ", p1post:" user anonymity ", p2pre:"without a direct legal mandate ", p2post:" it.",
     b1is:"verb", b1correct:"compromises", b1opts:["compromises", "compromised", "had compromised", "has compromised"],
-    b2is:"identifier", b2correct:"without", b2opts:["without", "unless", "providing that", "when"]
+    b2is:"verb", b2correct:"requiring", b2opts:["requiring", "requires", "required", "to require"]
   },
   {
     id:"q11", type:"Type 1 (Real Future)", format:"standard",
-    pre:"", mid:" the new malware breaches GlobalNet, it ", post:" catastrophic data loss.",
-    p1pre:"", p1post:" the new malware breaches GlobalNet,", p2pre:" it ", p2post:" catastrophic data loss.",
-    b1is:"identifier", b1correct:"Supposing", b1opts:["Supposing", "Unless", "Without", "Had"],
+    pre:"Supposing the new malware ", mid:" GlobalNet, it ", post:" catastrophic data loss.",
+    p1pre:"Supposing the new malware ", p1post:" GlobalNet,", p2pre:" it ", p2post:" catastrophic data loss.",
+    b1is:"verb", b1correct:"breaches", b1opts:["breaches", "breached", "had breached", "will breach"],
     b2is:"verb", b2correct:"will bring about", b2opts:["will bring about", "brought about", "has brought about", "had brought about"]
   },
   {
     id:"q12", type:"Type 1 (Real Future)", format:"standard",
-    pre:"", mid:" we pull the plug on the compromised server, the infection ", post:" to the mainframe.",
-    p1pre:"", p1post:" we pull the plug on the compromised server,", p2pre:" the infection ", p2post:" to the mainframe.",
-    b1is:"identifier", b1correct:"Unless", b1opts:["Unless", "Providing that", "Without", "Had"],
+    pre:"Unless we ", mid:" on the compromised server, the infection ", post:" to the mainframe.",
+    p1pre:"Unless we ", p1post:" on the compromised server,", p2pre:" the infection ", p2post:" to the mainframe.",
+    b1is:"verb", b1correct:"pull the plug", b1opts:["pull the plug", "pulled the plug", "will pull the plug", "had pulled the plug"],
     b2is:"verb", b2correct:"will spread", b2opts:["will spread", "spread", "has spread", "had spread"]
   },
   {
     id:"q13", type:"Type 1 (Real Future)", format:"standard",
-    pre:"", mid:" the engineers streamline the infrastructure, the update ", post:" smoothly.",
-    p1pre:"", p1post:" the engineers streamline the infrastructure,", p2pre:" the update ", p2post:" smoothly.",
-    b1is:"identifier", b1correct:"Providing that", b1opts:["Providing that", "Unless", "Without", "Had"],
+    pre:"Providing that the engineers ", mid:" the infrastructure, the update ", post:" smoothly.",
+    p1pre:"Providing that the engineers ", p1post:" the infrastructure,", p2pre:" the update ", p2post:" smoothly.",
+    b1is:"verb", b1correct:"streamline", b1opts:["streamline", "streamlined", "will streamline", "had streamlined"],
     b2is:"verb", b2correct:"will deploy", b2opts:["will deploy", "deploys", "would deploy", "had deployed"]
   },
   {
     id:"q14", type:"Type 1 (Real Future)", format:"standard",
-    pre:"", mid:" GlobalNet releases the patch, it ", post:" the zero-day vulnerability.",
-    p1pre:"", p1post:" GlobalNet releases the patch,", p2pre:" it ", p2post:" the zero-day vulnerability.",
-    b1is:"identifier", b1correct:"When", b1opts:["When", "Unless", "Without", "Had"],
+    pre:"When GlobalNet ", mid:" the patch, it ", post:" the zero-day vulnerability.",
+    p1pre:"When GlobalNet ", p1post:" the patch,", p2pre:" it ", p2post:" the zero-day vulnerability.",
+    b1is:"verb", b1correct:"releases", b1opts:["releases", "released", "will release", "had released"],
     b2is:"verb", b2correct:"will fix", b2opts:["will fix", "fixes", "has fixed", "had fixed"]
   },
   {
     id:"q15", type:"Type 1 (Real Future)", format:"standard",
-    pre:"", mid:" the client agrees to this robust paradigm, we ", post:" the contract tomorrow.",
-    p1pre:"", p1post:" the client agrees to this robust paradigm,", p2pre:" we ", p2post:" the contract tomorrow.",
-    b1is:"identifier", b1correct:"Assuming that", b1opts:["Assuming that", "Unless", "Without", "Had"],
+    pre:"Assuming that the client ", mid:" to this robust paradigm, we ", post:" the contract tomorrow.",
+    p1pre:"Assuming that the client ", p1post:" to this robust paradigm,", p2pre:" we ", p2post:" the contract tomorrow.",
+    b1is:"verb", b1correct:"agrees", b1opts:["agrees", "agreed", "will agree", "had agreed"],
     b2is:"verb", b2correct:"will sign", b2opts:["will sign", "signs", "would sign", "had signed"]
   },
   {
     id:"q16", type:"Type 1 (Real Future)", format:"inverted",
-    pre:"We ", mid:" the new infrastructure globally ", post:" the tests succeed tonight.",
-    p1pre:"We ", p1post:" the new infrastructure globally ", p2pre:"", p2post:" the tests succeed tonight.",
+    pre:"We ", mid:" the new infrastructure globally on condition that the tests ", post:" tonight.",
+    p1pre:"We ", p1post:" the new infrastructure globally ", p2pre:"on condition that the tests ", p2post:" tonight.",
     b1is:"verb", b1correct:"will implement", b1opts:["will implement", "implement", "would implement", "had implemented"],
-    b2is:"identifier", b2correct:"on condition that", b2opts:["on condition that", "unless", "without", "had"]
+    b2is:"verb", b2correct:"succeed", b2opts:["succeed", "succeeded", "will succeed", "had succeeded"]
   },
   {
     id:"q17", type:"Type 1 (Real Future)", format:"inverted",
-    pre:"The infection ", mid:" a total collapse ", post:" we isolate the vulnerability immediately.",
-    p1pre:"The infection ", p1post:" a total collapse ", p2pre:"", p2post:" we isolate the vulnerability immediately.",
+    pre:"The infection ", mid:" a total collapse unless we ", post:" the vulnerability immediately.",
+    p1pre:"The infection ", p1post:" a total collapse ", p2pre:"unless we ", p2post:" the vulnerability immediately.",
     b1is:"verb", b1correct:"will bring about", b1opts:["will bring about", "brings about", "would bring about", "had brought about"],
-    b2is:"identifier", b2correct:"unless", b2opts:["unless", "assuming that", "without", "had"]
+    b2is:"verb", b2correct:"isolate", b2opts:["isolate", "isolated", "will isolate", "had isolated"]
   },
   {
     id:"q18", type:"Type 1 (Real Future)", format:"inverted",
-    pre:"They ", mid:" the backdoor tonight ", post:" they find the opaque entry point.",
-    p1pre:"They ", p1post:" the backdoor tonight ", p2pre:"", p2post:" they find the opaque entry point.",
+    pre:"They ", mid:" the backdoor tonight supposing they ", post:" the opaque entry point.",
+    p1pre:"They ", p1post:" the backdoor tonight ", p2pre:"supposing they ", p2post:" the opaque entry point.",
     b1is:"verb", b1correct:"will exploit", b1opts:["will exploit", "exploit", "would exploit", "had exploited"],
-    b2is:"identifier", b2correct:"supposing", b2opts:["supposing", "unless", "without", "had"]
+    b2is:"verb", b2correct:"find", b2opts:["find", "found", "will find", "had found"]
   },
   {
     id:"q19", type:"Type 1 (Real Future)", format:"inverted",
-    pre:"I ", mid:" immediately ", post:" the alert triggers.",
-    p1pre:"I ", p1post:" immediately ", p2pre:"", p2post:" the alert triggers.",
+    pre:"I ", mid:" immediately when the alert ", post:".",
+    p1pre:"I ", p1post:" immediately ", p2pre:"when the alert ", p2post:".",
     b1is:"verb", b1correct:"will pull the plug", b1opts:["will pull the plug", "pull the plug", "would pull the plug", "had pulled the plug"],
-    b2is:"identifier", b2correct:"when", b2opts:["when", "unless", "without", "had"]
+    b2is:"verb", b2correct:"triggers", b2opts:["triggers", "triggered", "will trigger", "had triggered"]
   },
   {
     id:"q20", type:"Type 1 (Real Future)", format:"inverted",
-    pre:"The authorities ", mid:" his anonymity ", post:" a secure encrypted proxy.",
-    p1pre:"The authorities ", p1post:" his anonymity ", p2pre:"", p2post:" a secure encrypted proxy.",
+    pre:"The authorities ", mid:" his anonymity without a secure encrypted proxy ", post:" him.",
+    p1pre:"The authorities ", p1post:" his anonymity ", p2pre:"without a secure encrypted proxy ", p2post:" him.",
     b1is:"verb", b1correct:"will compromise", b1opts:["will compromise", "compromise", "would compromise", "had compromised"],
-    b2is:"identifier", b2correct:"without", b2opts:["without", "unless", "assuming that", "when"]
+    b2is:"verb", b2correct:"protecting", b2opts:["protecting", "protects", "protected", "to protect"]
   },
   {
     id:"q21", type:"Type 2 (Unreal Present)", format:"standard",
-    pre:"", mid:" you had total anonymity on GlobalNet; what ", post:" you investigate?",
-    p1pre:"", p1post:" you had total anonymity on GlobalNet;", p2pre:" what ", p2post:" you investigate?",
-    b1is:"identifier", b1correct:"Imagine", b1opts:["Imagine", "Unless", "Without", "Had"],
-    b2is:"verb", b2correct:"would", b2opts:["would", "will", "do", "had"]
+    pre:"Imagine you ", mid:" total anonymity on GlobalNet; what ", post:" you investigate?",
+    p1pre:"Imagine you ", p1post:" total anonymity on GlobalNet;", p2pre:" what ", p2post:" you investigate?",
+    b1is:"verb", b1correct:"had", b1opts:["had", "have", "have had", "will have"],
+    b2is:"verb", b2correct:"would", b2opts:["would", "will", "do", "did"]
   },
   {
     id:"q22", type:"Type 2 (Unreal Present)", format:"standard",
-    pre:"", mid:" their security protocols weren't so opaque, we ", post:" the flaw.",
-    p1pre:"", p1post:" their security protocols weren't so opaque,", p2pre:" we ", p2post:" the flaw.",
-    b1is:"identifier", b1correct:"If only", b1opts:["If only", "Unless", "Without", "Had"],
+    pre:"If only their security protocols ", mid:" so opaque, we ", post:" the flaw.",
+    p1pre:"If only their security protocols ", p1post:" so opaque,", p2pre:" we ", p2post:" the flaw.",
+    b1is:"verb", b1correct:"weren't", b1opts:["weren't", "aren't", "hadn't been", "won't be"],
     b2is:"verb", b2correct:"could identify", b2opts:["could identify", "can identify", "identified", "could have identified"]
   },
   {
     id:"q23", type:"Type 2 (Unreal Present)", format:"standard",
-    pre:"", mid:" a robust infrastructure protected us, GlobalNet ", post:" daily breaches.",
-    p1pre:"", p1post:" a robust infrastructure protected us,", p2pre:" GlobalNet ", p2post:" daily breaches.",
-    b1is:"identifier", b1correct:"Unless", b1opts:["Unless", "Providing that", "Without", "Had"],
+    pre:"Unless a robust infrastructure ", mid:" us, GlobalNet ", post:" daily breaches.",
+    p1pre:"Unless a robust infrastructure ", p1post:" us,", p2pre:" GlobalNet ", p2post:" daily breaches.",
+    b1is:"verb", b1correct:"protected", b1opts:["protected", "protects", "had protected", "will protect"],
     b2is:"verb", b2correct:"would face", b2opts:["would face", "will face", "faces", "would have faced"]
   },
   {
     id:"q24", type:"Type 2 (Unreal Present)", format:"standard",
-    pre:"", mid:" a new paradigm existed, hackers ", post:" to bypass the firewall.",
-    p1pre:"", p1post:" a new paradigm existed,", p2pre:" hackers ", p2post:" to bypass the firewall.",
-    b1is:"identifier", b1correct:"Supposing", b1opts:["Supposing", "Unless", "Without", "Had"],
+    pre:"Supposing a new paradigm ", mid:", hackers ", post:" to bypass the firewall.",
+    p1pre:"Supposing a new paradigm ", p1post:",", p2pre:" hackers ", p2post:" to bypass the firewall.",
+    b1is:"verb", b1correct:"existed", b1opts:["existed", "exists", "had existed", "will exist"],
     b2is:"verb", b2correct:"might struggle", b2opts:["might struggle", "may struggle", "struggled", "might have struggled"]
   },
   {
     id:"q25", type:"Type 2 (Unreal Present)", format:"standard",
-    pre:"", mid:" our streamlined interface, users ", post:" fewer errors.",
-    p1pre:"", p1post:" our streamlined interface,", p2pre:" users ", p2post:" fewer errors.",
-    b1is:"identifier", b1correct:"Without", b1opts:["Without", "Unless", "Assuming that", "When"],
+    pre:"Without our streamlined interface ", mid:" them, users ", post:" fewer errors.",
+    p1pre:"Without our streamlined interface ", p1post:" them,", p2pre:" users ", p2post:" fewer errors.",
+    b1is:"verb", b1correct:"guiding", b1opts:["guiding", "guides", "guided", "to guide"],
     b2is:"verb", b2correct:"would spot", b2opts:["would spot", "will spot", "spotted", "would have spotted"]
   },
   {
     id:"q26", type:"Type 2 (Unreal Present)", format:"inverted",
-    pre:"The team ", mid:" a complete network overhaul ", post:" they had the resources.",
-    p1pre:"The team ", p1post:" a complete network overhaul ", p2pre:"", p2post:" they had the resources.",
+    pre:"The team ", mid:" a complete network overhaul providing that they ", post:" the resources.",
+    p1pre:"The team ", p1post:" a complete network overhaul ", p2pre:"providing that they ", p2post:" the resources.",
     b1is:"verb", b1correct:"would bring about", b1opts:["would bring about", "will bring about", "brings about", "would have brought about"],
-    b2is:"identifier", b2correct:"providing that", b2opts:["providing that", "unless", "without", "had"]
+    b2is:"verb", b2correct:"had", b2opts:["had", "have", "had had", "will have"]
   },
   {
     id:"q27", type:"Type 2 (Unreal Present)", format:"inverted",
-    pre:"The robust system ", mid:" the exploit instantly ", post:" it functioned properly.",
-    p1pre:"The robust system ", p1post:" the exploit instantly ", p2pre:"", p2post:" it functioned properly.",
+    pre:"The robust system ", mid:" the exploit instantly assuming that it ", post:" properly.",
+    p1pre:"The robust system ", p1post:" the exploit instantly ", p2pre:"assuming that it ", p2post:" properly.",
     b1is:"verb", b1correct:"would block", b1opts:["would block", "will block", "blocks", "would have blocked"],
-    b2is:"identifier", b2correct:"assuming that", b2opts:["assuming that", "unless", "without", "had"]
+    b2is:"verb", b2correct:"functioned", b2opts:["functioned", "functions", "had functioned", "will function"]
   },
   {
     id:"q28", type:"Type 2 (Unreal Present)", format:"inverted",
-    pre:"Nobody ", mid:" about data loss ", post:" the infrastructure were self-healing.",
-    p1pre:"Nobody ", p1post:" about data loss ", p2pre:"", p2post:" the infrastructure were self-healing.",
+    pre:"Nobody ", mid:" about data loss assuming that the infrastructure ", post:" self-healing.",
+    p1pre:"Nobody ", p1post:" about data loss ", p2pre:"assuming that the infrastructure ", p2post:" self-healing.",
     b1is:"verb", b1correct:"would worry", b1opts:["would worry", "will worry", "worries", "would have worried"],
-    b2is:"identifier", b2correct:"assuming that", b2opts:["assuming that", "unless", "without", "had"]
+    b2is:"verb", b2correct:"were", b2opts:["were", "is", "had been", "will be"]
   },
   {
     id:"q29", type:"Type 2 (Unreal Present)", format:"inverted",
-    pre:"I ", mid:" on our tracking operation ", post:" GlobalNet went completely offline.",
-    p1pre:"I ", p1post:" on our tracking operation ", p2pre:"", p2post:" GlobalNet went completely offline.",
+    pre:"I ", mid:" on our tracking operation unless GlobalNet ", post:" completely offline.",
+    p1pre:"I ", p1post:" on our tracking operation ", p2pre:"unless GlobalNet ", p2post:" completely offline.",
     b1is:"verb", b1correct:"wouldn't pull the plug", b1opts:["wouldn't pull the plug", "won't pull the plug", "didn't pull the plug", "wouldn't have pulled the plug"],
-    b2is:"identifier", b2correct:"unless", b2opts:["unless", "assuming that", "without", "had"]
+    b2is:"verb", b2correct:"went", b2opts:["went", "goes", "had gone", "will go"]
   },
   {
     id:"q30", type:"Type 2 (Unreal Present)", format:"inverted",
-    pre:"He ", mid:" hidden ", post:" the vulnerability in his opaque code.",
-    p1pre:"He ", p1post:" hidden ", p2pre:"", p2post:" the vulnerability in his opaque code.",
+    pre:"He ", mid:" hidden without the vulnerability ", post:" in his opaque code.",
+    p1pre:"He ", p1post:" hidden ", p2pre:"without the vulnerability ", p2post:" in his opaque code.",
     b1is:"verb", b1correct:"would remain", b1opts:["would remain", "will remain", "remains", "would have remained"],
-    b2is:"identifier", b2correct:"without", b2opts:["without", "unless", "providing that", "when"]
+    b2is:"verb", b2correct:"existing", b2opts:["existing", "exists", "existed", "to exist"]
   },
   {
     id:"q31", type:"Type 3 (Unreal Past)", format:"standard",
-    pre:"", mid:" the admins patched the vulnerability, hackers ", post:" the system.",
-    p1pre:"", p1post:" the admins patched the vulnerability,", p2pre:" hackers ", p2post:" the system.",
-    b1is:"identifier", b1correct:"Had", b1opts:["Had", "Unless", "When", "Providing that"],
+    pre:"Had the admins ", mid:" the vulnerability, hackers ", post:" the system.",
+    p1pre:"Had the admins ", p1post:" the vulnerability,", p2pre:" hackers ", p2post:" the system.",
+    b1is:"verb", b1correct:"patched", b1opts:["patched", "patch", "patching", "been patched"],
     b2is:"verb", b2correct:"would not have exploited", b2opts:["would not have exploited", "would not exploit", "will not exploit", "had not exploited"]
   },
   {
     id:"q32", type:"Type 3 (Unreal Past)", format:"standard",
-    pre:"", mid:" the developers had foreseen the flaw, it ", post:" the crash.",
-    p1pre:"", p1post:" the developers had foreseen the flaw,", p2pre:" it ", p2post:" the crash.",
-    b1is:"identifier", b1correct:"If only", b1opts:["If only", "Unless", "Without", "Had"],
+    pre:"If only the developers ", mid:" the flaw, it ", post:" the crash.",
+    p1pre:"If only the developers ", p1post:" the flaw,", p2pre:" it ", p2post:" the crash.",
+    b1is:"verb", b1correct:"had foreseen", b1opts:["had foreseen", "foresaw", "foresee", "would foresee"],
     b2is:"verb", b2correct:"would not have brought about", b2opts:["would not have brought about", "would not bring about", "did not bring about", "will not bring about"]
   },
   {
     id:"q33", type:"Type 3 (Unreal Past)", format:"standard",
-    pre:"", mid:" the encryption had been robust, the data theft ", post:".",
-    p1pre:"", p1post:" the encryption had been robust,", p2pre:" the data theft ", p2post:".",
-    b1is:"identifier", b1correct:"Assuming that", b1opts:["Assuming that", "Unless", "Without", "Had"],
+    pre:"Assuming that the encryption ", mid:" robust, the data theft ", post:".",
+    p1pre:"Assuming that the encryption ", p1post:" robust,", p2pre:" the data theft ", p2post:".",
+    b1is:"verb", b1correct:"had been", b1opts:["had been", "were", "was", "is"],
     b2is:"verb", b2correct:"could have been prevented", b2opts:["could have been prevented", "could be prevented", "will be prevented", "was prevented"]
   },
   {
     id:"q34", type:"Type 3 (Unreal Past)", format:"standard",
-    pre:"", mid:" his digital anonymity masking his location, the authorities ", post:" him.",
-    p1pre:"", p1post:" his digital anonymity masking his location,", p2pre:" the authorities ", p2post:" him.",
-    b1is:"identifier", b1correct:"Without", b1opts:["Without", "Unless", "If only", "When"],
+    pre:"Without his digital anonymity ", mid:" his location, the authorities ", post:" him.",
+    p1pre:"Without his digital anonymity ", p1post:" his location,", p2pre:" the authorities ", p2post:" him.",
+    b1is:"verb", b1correct:"having masked", b1opts:["having masked", "masking", "masked", "to mask"],
     b2is:"verb", b2correct:"would have arrested", b2opts:["would have arrested", "would arrest", "will arrest", "had arrested"]
   },
   {
     id:"q35", type:"Type 3 (Unreal Past)", format:"standard",
-    pre:"", mid:" the insiders had leaked the opaque passwords, the breach ", post:".",
-    p1pre:"", p1post:" the insiders had leaked the opaque passwords,", p2pre:" the breach ", p2post:".",
-    b1is:"identifier", b1correct:"Unless", b1opts:["Unless", "Providing that", "Without", "Had"],
+    pre:"Unless the insiders ", mid:" the opaque passwords, the breach ", post:".",
+    p1pre:"Unless the insiders ", p1post:" the opaque passwords,", p2pre:" the breach ", p2post:".",
+    b1is:"verb", b1correct:"had leaked", b1opts:["had leaked", "leaked", "leak", "would leak"],
     b2is:"verb", b2correct:"would never have happened", b2opts:["would never have happened", "would never happen", "will never happen", "never happened"]
   },
   {
     id:"q36", type:"Type 3 (Unreal Past)", format:"inverted",
-    pre:"The primary database ", mid:" ", post:" the CEO had pulled the plug instantly.",
-    p1pre:"The primary database ", p1post:" ", p2pre:"", p2post:" the CEO had pulled the plug instantly.",
+    pre:"The primary database ", mid:" supposing the CEO ", post:" instantly.",
+    p1pre:"The primary database ", p1post:" ", p2pre:"supposing the CEO ", p2post:" instantly.",
     b1is:"verb", b1correct:"might have survived", b1opts:["might have survived", "might survive", "survives", "surviving"],
-    b2is:"identifier", b2correct:"supposing", b2opts:["supposing", "unless", "without", "had"]
+    b2is:"verb", b2correct:"had pulled the plug", b2opts:["had pulled the plug", "pulled the plug", "pulls the plug", "would pull the plug"]
   },
   {
     id:"q37", type:"Type 3 (Unreal Past)", format:"inverted",
-    pre:"The server ", mid:" the traffic spike ", post:" the IT team had streamlined the infrastructure.",
-    p1pre:"The server ", p1post:" the traffic spike ", p2pre:"", p2post:" the IT team had streamlined the infrastructure.",
+    pre:"The server ", mid:" the traffic spike providing that the IT team ", post:" the infrastructure.",
+    p1pre:"The server ", p1post:" the traffic spike ", p2pre:"providing that the IT team ", p2post:" the infrastructure.",
     b1is:"verb", b1correct:"would have handled", b1opts:["would have handled", "would handle", "will handle", "handled"],
-    b2is:"identifier", b2correct:"providing that", b2opts:["providing that", "unless", "without", "had"]
+    b2is:"verb", b2correct:"had streamlined", b2opts:["had streamlined", "streamlined", "streamlines", "would streamline"]
   },
   {
     id:"q38", type:"Type 3 (Unreal Past)", format:"inverted",
-    pre:"The exploit ", mid:" completely ", post:" the new paradigm had been deployed.",
-    p1pre:"The exploit ", p1post:" completely ", p2pre:"", p2post:" the new paradigm had been deployed.",
+    pre:"The exploit ", mid:" completely supposing the new paradigm ", post:".",
+    p1pre:"The exploit ", p1post:" completely ", p2pre:"supposing the new paradigm ", p2post:".",
     b1is:"verb", b1correct:"would have failed", b1opts:["would have failed", "would fail", "will fail", "failed"],
-    b2is:"identifier", b2correct:"supposing", b2opts:["supposing", "unless", "without", "had"]
+    b2is:"verb", b2correct:"had been deployed", b2opts:["had been deployed", "was deployed", "is deployed", "would be deployed"]
   },
   {
     id:"q39", type:"Type 3 (Unreal Past)", format:"inverted",
-    pre:"The malware ", mid:" a system failure ", post:" the firewall blocked the intrusion.",
-    p1pre:"The malware ", p1post:" a system failure ", p2pre:"", p2post:" the firewall blocked the intrusion.",
+    pre:"The malware ", mid:" a system failure had the firewall ", post:" the intrusion.",
+    p1pre:"The malware ", p1post:" a system failure ", p2pre:"had the firewall ", p2post:" the intrusion.",
     b1is:"verb", b1correct:"would not have brought about", b1opts:["would not have brought about", "would not bring about", "will not bring about", "did not bring about"],
-    b2is:"identifier", b2correct:"had", b2opts:["had", "unless", "if only", "without"]
+    b2is:"verb", b2correct:"blocked", b2opts:["blocked", "block", "blocking", "been blocked"]
   },
   {
     id:"q40", type:"Type 3 (Unreal Past)", format:"inverted",
-    pre:"The syndicates ", mid:" her coordinates ", post:" the vulnerability in her router.",
-    p1pre:"The syndicates ", p1post:" her coordinates ", p2pre:"", p2post:" the vulnerability in her router.",
+    pre:"The syndicates ", mid:" her coordinates without the vulnerability ", post:" in her router.",
+    p1pre:"The syndicates ", p1post:" her coordinates ", p2pre:"without the vulnerability ", p2post:" in her router.",
     b1is:"verb", b1correct:"would not have found", b1opts:["would not have found", "would not find", "will not find", "did not find"],
-    b2is:"identifier", b2correct:"without", b2opts:["without", "unless", "providing that", "when"]
+    b2is:"verb", b2correct:"having existed", b2opts:["having existed", "existing", "existed", "to exist"]
   },
   {
     id:"q41", type:"Mixed 3/2 (Past → Present)", format:"standard",
-    pre:"", mid:" they upgraded the infrastructure last year, GlobalNet ", post:" impenetrable today.",
-    p1pre:"", p1post:" they upgraded the infrastructure last year,", p2pre:" GlobalNet ", p2post:" impenetrable today.",
-    b1is:"identifier", b1correct:"Had", b1opts:["Had", "Unless", "When", "Assuming that"],
+    pre:"Had they ", mid:" the infrastructure last year, GlobalNet ", post:" impenetrable today.",
+    p1pre:"Had they ", p1post:" the infrastructure last year,", p2pre:" GlobalNet ", p2post:" impenetrable today.",
+    b1is:"verb", b1correct:"upgraded", b1opts:["upgraded", "upgrade", "upgrading", "been upgraded"],
     b2is:"verb", b2correct:"would be", b2opts:["would be", "will be", "would have been", "is"]
   },
   {
     id:"q42", type:"Mixed 3/2 (Past → Present)", format:"standard",
-    pre:"", mid:" the terms of service hadn't been so opaque back then, users ", post:" the platform now.",
-    p1pre:"", p1post:" the terms of service hadn't been so opaque back then,", p2pre:" users ", p2post:" the platform now.",
-    b1is:"identifier", b1correct:"If only", b1opts:["If only", "Unless", "Without", "Had"],
+    pre:"If only the terms of service ", mid:" so opaque back then, users ", post:" the platform now.",
+    p1pre:"If only the terms of service ", p1post:" so opaque back then,", p2pre:" users ", p2post:" the platform now.",
+    b1is:"verb", b1correct:"hadn't been", b1opts:["hadn't been", "weren't", "wasn't", "isn't"],
     b2is:"verb", b2correct:"would trust", b2opts:["would trust", "will trust", "would have trusted", "trust"]
   },
   {
     id:"q43", type:"Mixed 3/2 (Past → Present)", format:"standard",
-    pre:"", mid:" the IT team had streamlined the code in Phase 1, the servers ", post:" smoothly right now.",
-    p1pre:"", p1post:" the IT team had streamlined the code in Phase 1,", p2pre:" the servers ", p2post:" smoothly right now.",
-    b1is:"identifier", b1correct:"Supposing", b1opts:["Supposing", "Unless", "Without", "Had"],
+    pre:"Supposing the IT team ", mid:" the code in Phase 1, the servers ", post:" smoothly right now.",
+    p1pre:"Supposing the IT team ", p1post:" the code in Phase 1,", p2pre:" the servers ", p2post:" smoothly right now.",
+    b1is:"verb", b1correct:"had streamlined", b1opts:["had streamlined", "streamlined", "streamline", "would streamline"],
     b2is:"verb", b2correct:"would run", b2opts:["would run", "will run", "would have run", "run"]
   },
   {
     id:"q44", type:"Mixed 3/2 (Past → Present)", format:"standard",
-    pre:"", mid:" they had adopted the new paradigm early on, their security ", post:" so fragile today.",
-    p1pre:"", p1post:" they had adopted the new paradigm early on,", p2pre:" their security ", p2post:" so fragile today.",
-    b1is:"identifier", b1correct:"Assuming that", b1opts:["Assuming that", "Unless", "Without", "Had"],
+    pre:"Assuming that they ", mid:" the new paradigm early on, their security ", post:" so fragile today.",
+    p1pre:"Assuming that they ", p1post:" the new paradigm early on,", p2pre:" their security ", p2post:" so fragile today.",
+    b1is:"verb", b1correct:"had adopted", b1opts:["had adopted", "adopted", "adopt", "would adopt"],
     b2is:"verb", b2correct:"would not be", b2opts:["would not be", "will not be", "would not have been", "is not"]
   },
   {
     id:"q45", type:"Mixed 3/2 (Past → Present)", format:"standard",
-    pre:"", mid:" the robust protocols installed last month, we ", post:" a massive data leak right now.",
-    p1pre:"", p1post:" the robust protocols installed last month,", p2pre:" we ", p2post:" a massive data leak right now.",
-    b1is:"identifier", b1correct:"Without", b1opts:["Without", "Unless", "Assuming that", "When"],
+    pre:"Without the robust protocols ", mid:" last month, we ", post:" a massive data leak right now.",
+    p1pre:"Without the robust protocols ", p1post:" last month,", p2pre:" we ", p2post:" a massive data leak right now.",
+    b1is:"verb", b1correct:"having been installed", b1opts:["having been installed", "being installed", "to be installed", "install"],
     b2is:"verb", b2correct:"would be facing", b2opts:["would be facing", "will be facing", "would have faced", "are facing"]
   },
   {
     id:"q46", type:"Mixed 3/2 (Past → Present)", format:"inverted",
-    pre:"The network ", mid:" offline today ", post:" the attackers had exploited the vulnerability yesterday.",
-    p1pre:"The network ", p1post:" offline today ", p2pre:"", p2post:" the attackers had exploited the vulnerability yesterday.",
+    pre:"The network ", mid:" offline today assuming that the attackers ", post:" the vulnerability yesterday.",
+    p1pre:"The network ", p1post:" offline today ", p2pre:"assuming that the attackers ", p2post:" the vulnerability yesterday.",
     b1is:"verb", b1correct:"would be", b1opts:["would be", "will be", "would have been", "is"],
-    b2is:"identifier", b2correct:"assuming that", b2opts:["assuming that", "unless", "without", "had"]
+    b2is:"verb", b2correct:"had exploited", b2opts:["had exploited", "exploited", "exploit", "would exploit"]
   },
   {
     id:"q47", type:"Mixed 3/2 (Past → Present)", format:"inverted",
-    pre:"The entire database ", mid:" corrupted right now ", post:" the engineers had pulled the plug during the attack.",
-    p1pre:"The entire database ", p1post:" corrupted right now ", p2pre:"", p2post:" the engineers had pulled the plug during the attack.",
+    pre:"The entire database ", mid:" corrupted right now unless the engineers ", post:" during the attack.",
+    p1pre:"The entire database ", p1post:" corrupted right now ", p2pre:"unless the engineers ", p2post:" during the attack.",
     b1is:"verb", b1correct:"would be", b1opts:["would be", "will be", "would have been", "is"],
-    b2is:"identifier", b2correct:"unless", b2opts:["unless", "providing that", "without", "had"]
+    b2is:"verb", b2correct:"had pulled the plug", b2opts:["had pulled the plug", "pulled the plug", "pull the plug", "would pull the plug"]
   },
   {
     id:"q48", type:"Mixed 3/2 (Past → Present)", format:"inverted",
-    pre:"They ", mid:" in danger today ", post:" they had secured their anonymity online.",
-    p1pre:"They ", p1post:" in danger today ", p2pre:"", p2post:" they had secured their anonymity online.",
+    pre:"They ", mid:" in danger today providing that they ", post:" their anonymity online.",
+    p1pre:"They ", p1post:" in danger today ", p2pre:"providing that they ", p2post:" their anonymity online.",
     b1is:"verb", b1correct:"would not be", b1opts:["would not be", "will not be", "would not have been", "are not"],
-    b2is:"identifier", b2correct:"providing that", b2opts:["providing that", "unless", "without", "had"]
+    b2is:"verb", b2correct:"had secured", b2opts:["had secured", "secured", "secure", "would secure"]
   },
   {
     id:"q49", type:"Mixed 3/2 (Past → Present)", format:"inverted",
-    pre:"The company ", mid:" facing this crisis now ", post:" the CEO listened to the warnings.",
-    p1pre:"The company ", p1post:" facing this crisis now ", p2pre:"", p2post:" the CEO listened to the warnings.",
+    pre:"The company ", mid:" facing this crisis now had the CEO ", post:" to the warnings.",
+    p1pre:"The company ", p1post:" facing this crisis now ", p2pre:"had the CEO ", p2post:" to the warnings.",
     b1is:"verb", b1correct:"would not be", b1opts:["would not be", "will not be", "would not have been", "is not"],
-    b2is:"identifier", b2correct:"had", b2opts:["had", "unless", "if only", "without"]
+    b2is:"verb", b2correct:"listened", b2opts:["listened", "listen", "listening", "been listened"]
   },
   {
     id:"q50", type:"Mixed 3/2 (Past → Present)", format:"inverted",
-    pre:"It ", mid:" constant maintenance today ", post:" the system had been robust enough to handle the surge.",
-    p1pre:"It ", p1post:" constant maintenance today ", p2pre:"", p2post:" the system had been robust enough to handle the surge.",
+    pre:"It ", mid:" constant maintenance today assuming that the system ", post:" robust enough to handle the surge.",
+    p1pre:"It ", p1post:" constant maintenance today ", p2pre:"assuming that the system ", p2post:" robust enough to handle the surge.",
     b1is:"verb", b1correct:"would not require", b1opts:["would not require", "will not require", "would not have required", "does not require"],
-    b2is:"identifier", b2correct:"assuming that", b2opts:["assuming that", "unless", "without", "had"]
+    b2is:"verb", b2correct:"had been", b2opts:["had been", "was", "were", "has been"]
   },
   {
     id:"q51", type:"Mixed 2/3 (Present → Past)", format:"standard",
-    pre:"", mid:" GlobalNet were riddled with vulnerabilities, hackers ", post:" it so relentlessly last week.",
-    p1pre:"", p1post:" GlobalNet were riddled with vulnerabilities,", p2pre:" hackers ", p2post:" it so relentlessly last week.",
-    b1is:"identifier", b1correct:"Unless", b1opts:["Unless", "Providing that", "Without", "Had"],
+    pre:"Unless GlobalNet ", mid:" riddled with vulnerabilities, hackers ", post:" it so relentlessly last week.",
+    p1pre:"Unless GlobalNet ", p1post:" riddled with vulnerabilities,", p2pre:" hackers ", p2post:" it so relentlessly last week.",
+    b1is:"verb", b1correct:"were", b1opts:["were", "is", "had been", "will be"],
     b2is:"verb", b2correct:"would not have targeted", b2opts:["would not have targeted", "would not target", "did not target", "will not target"]
   },
   {
     id:"q52", type:"Mixed 2/3 (Present → Past)", format:"standard",
-    pre:"", mid:" he were a skilled coder, he ", post:" the backdoor before it was patched.",
-    p1pre:"", p1post:" he were a skilled coder,", p2pre:" he ", p2post:" the backdoor before it was patched.",
-    b1is:"identifier", b1correct:"If only", b1opts:["If only", "Unless", "Without", "Had"],
+    pre:"If only he ", mid:" a skilled coder, he ", post:" the backdoor before it was patched.",
+    p1pre:"If only he ", p1post:" a skilled coder,", p2pre:" he ", p2post:" the backdoor before it was patched.",
+    b1is:"verb", b1correct:"were", b1opts:["were", "is", "had been", "will be"],
     b2is:"verb", b2correct:"could have exploited", b2opts:["could have exploited", "could exploit", "exploited", "will exploit"]
   },
   {
     id:"q53", type:"Mixed 2/3 (Present → Past)", format:"standard",
-    pre:"", mid:" I valued my anonymity, I ", post:" a GlobalNet profile in the first place.",
-    p1pre:"", p1post:" I valued my anonymity,", p2pre:" I ", p2post:" a GlobalNet profile in the first place.",
-    b1is:"identifier", b1correct:"Supposing", b1opts:["Supposing", "Unless", "Without", "Had"],
+    pre:"Supposing I ", mid:" my anonymity, I ", post:" a GlobalNet profile in the first place.",
+    p1pre:"Supposing I ", p1post:" my anonymity,", p2pre:" I ", p2post:" a GlobalNet profile in the first place.",
+    b1is:"verb", b1correct:"valued", b1opts:["valued", "value", "had valued", "would value"],
     b2is:"verb", b2correct:"would never have created", b2opts:["would never have created", "would never create", "never created", "will never create"]
   },
   {
     id:"q54", type:"Mixed 2/3 (Present → Past)", format:"standard",
-    pre:"", mid:" she were in charge; she ", post:" the moment the breach was detected.",
-    p1pre:"", p1post:" she were in charge;", p2pre:" she ", p2post:" the moment the breach was detected.",
-    b1is:"identifier", b1correct:"Imagine", b1opts:["Imagine", "Unless", "Without", "Had"],
-    b2is:"verb", b2correct:"would have pulled the plug", b2opts:["would have pulled the plug", "would pull the plug", "pulled the plug", "will pull the plug"]
+    pre:"Imagine she ", mid:" in charge; she ", post:" the moment the breach was detected.",
+    p1pre:"Imagine she ", p1post:" in charge;", p2pre:" she ", p2post:" the moment the breach was detected.",
+    b1is:"verb", b1correct:"were", b1opts:["were", "is", "had been", "will be"],
+    b2is:"verb", b2correct:"would have pulled the plug", b2opts:["would have pulled the plug", "would pull the plug", "pulled the plug", "will pull plug"]
   },
   {
     id:"q55", type:"Mixed 2/3 (Present → Past)", format:"standard",
-    pre:"", mid:" a robust and streamlined architecture, the system ", post:" during yesterday's stress test.",
-    p1pre:"", p1post:" a robust and streamlined architecture,", p2pre:" the system ", p2post:" during yesterday's stress test.",
-    b1is:"identifier", b1correct:"Without", b1opts:["Without", "Unless", "Assuming that", "When"],
+    pre:"Without a robust and streamlined architecture ", mid:" it, the system ", post:" during yesterday's stress test.",
+    p1pre:"Without a robust and streamlined architecture ", p1post:" it,", p2pre:" the system ", p2post:" during yesterday's stress test.",
+    b1is:"verb", b1correct:"supporting", b1opts:["supporting", "supports", "supported", "to support"],
     b2is:"verb", b2correct:"would have collapsed", b2opts:["would have collapsed", "would collapse", "will collapse", "collapsed"]
   },
   {
     id:"q56", type:"Mixed 2/3 (Present → Past)", format:"inverted",
-    pre:"It ", mid:" the malware injection last night ", post:" the paradigm were as secure as they claim.",
-    p1pre:"It ", p1post:" the malware injection last night ", p2pre:"", p2post:" the paradigm were as secure as they claim.",
-    b1is:"verb", b1correct:"should have blocked", b1opts:["should have blocked", "should block", "will block", "blocked"],
-    b2is:"identifier", b2correct:"providing that", b2opts:["providing that", "unless", "without", "had"]
+    pre:"It ", mid:" the malware injection last night providing that the paradigm ", post:" genuinely secure.",
+    p1pre:"It ", p1post:" the malware injection last night ", p2pre:"providing that the paradigm ", p2post:" genuinely secure.",
+    b1is:"verb", b1correct:"would have blocked", b1opts:["would have blocked", "would block", "will block", "blocked"],
+    b2is:"verb", b2correct:"were", b2opts:["were", "is", "has been", "will be"]
   },
   {
     id:"q57", type:"Mixed 2/3 (Present → Past)", format:"inverted",
-    pre:"The rival corporation ", mid:" the algorithms ", post:" the source code were completely opaque.",
-    p1pre:"The rival corporation ", p1post:" the algorithms ", p2pre:"", p2post:" the source code were completely opaque.",
+    pre:"The rival corporation ", mid:" the algorithms supposing the source code ", post:" completely opaque.",
+    p1pre:"The rival corporation ", p1post:" the algorithms ", p2pre:"supposing the source code ", p2post:" completely opaque.",
     b1is:"verb", b1correct:"could never have stolen", b1opts:["could never have stolen", "could never steal", "can never steal", "never stole"],
-    b2is:"identifier", b2correct:"supposing", b2opts:["supposing", "unless", "without", "had"]
+    b2is:"verb", b2correct:"were", b2opts:["were", "is", "had been", "will be"]
   },
   {
     id:"q58", type:"Mixed 2/3 (Present → Past)", format:"inverted",
-    pre:"The network ", mid:" the cyberattack seamlessly ", post:" the infrastructure were truly modernized.",
-    p1pre:"The network ", p1post:" the cyberattack seamlessly ", p2pre:"", p2post:" the infrastructure were truly modernized.",
+    pre:"The network ", mid:" the cyberattack seamlessly assuming that the infrastructure ", post:" truly modernized.",
+    p1pre:"The network ", p1post:" the cyberattack seamlessly ", p2pre:"assuming that the infrastructure ", p2post:" truly modernized.",
     b1is:"verb", b1correct:"would have handled", b1opts:["would have handled", "would handle", "will handle", "handled"],
-    b2is:"identifier", b2correct:"assuming that", b2opts:["assuming that", "unless", "without", "had"]
+    b2is:"verb", b2correct:"were", b2opts:["were", "is", "had been", "will be"]
   },
   {
     id:"q59", type:"Mixed 2/3 (Present → Past)", format:"inverted",
-    pre:"They ", mid:" the emergency response protocols months ago ", post:" the organization were less bureaucratic.",
-    p1pre:"They ", p1post:" the emergency response protocols months ago ", p2pre:"", p2post:" the organization were less bureaucratic.",
+    pre:"They ", mid:" the emergency response protocols months ago if only the organization ", post:" less bureaucratic.",
+    p1pre:"They ", p1post:" the emergency response protocols months ago ", p2pre:"if only the organization ", p2post:" less bureaucratic.",
     b1is:"verb", b1correct:"would have streamlined", b1opts:["would have streamlined", "would streamline", "will streamline", "streamlined"],
-    b2is:"identifier", b2correct:"if only", b2opts:["if only", "unless", "without", "had"]
+    b2is:"verb", b2correct:"were", b2opts:["were", "is", "had been", "will be"]
   },
   {
     id:"q60", type:"Mixed 2/3 (Present → Past)", format:"inverted",
-    pre:"It ", mid:" the initial crash yesterday ", post:" their software were inherently flawed.",
-    p1pre:"It ", p1post:" the initial crash yesterday ", p2pre:"", p2post:" their software were inherently flawed.",
+    pre:"It ", mid:" the initial crash yesterday unless their software ", post:" inherently flawed.",
+    p1pre:"It ", p1post:" the initial crash yesterday ", p2pre:"unless their software ", p2post:" inherently flawed.",
     b1is:"verb", b1correct:"would not have brought about", b1opts:["would not have brought about", "would not bring about", "does not bring about", "will not bring about"],
-    b2is:"identifier", b2correct:"unless", b2opts:["unless", "assuming that", "without", "had"]
+    b2is:"verb", b2correct:"were", b2opts:["were", "is", "had been", "will be"]
   },
 ];
 
@@ -807,7 +807,14 @@ function lblankFor(which){ return which==='b1' ? 'lb1' : 'lb2'; }
 function fmtLabel(format){
   return format==='inverted' ? 'Inverted · Result + Condition' : 'Standard · Condition + Result';
 }
-function taskLabel(kind){ return kind==='identifier' ? 'Identifier' : 'Verb form'; }
+/* Both blanks now test verb tense. Label each blank by its CLAUSE ROLE so
+   students know whether they're completing the condition or the result.
+   Standard: blank1=condition, blank2=result.  Inverted: blank1=result, blank2=condition. */
+function roleOf(which, format){
+  if(format==='inverted') return which==='b1' ? 'result' : 'condition';
+  return which==='b1' ? 'condition' : 'result';
+}
+function taskLabel(role){ return role==='condition' ? 'Condition verb' : 'Result verb'; }
 
 function renderQuestion(){
   const q = qById[round[idx]];
@@ -871,8 +878,9 @@ function applyRoleVisibility(){
   }
 }
 function tagHtml(which){
-  const q=qById[round[idx]]; const kind = which==='b1'?q.b1is:q.b2is;
-  return '<span class="tasktag '+kind+'">'+taskLabel(kind)+'</span>';
+  const q=qById[round[idx]]; const role = roleOf(which, q.format);
+  const cls = role==='condition' ? 'identifier' : 'verb'; // reuse existing tag colors
+  return '<span class="tasktag '+cls+'">'+taskLabel(role)+'</span>';
 }
 
 function enableOpts(container, enabled){
